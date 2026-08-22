@@ -406,6 +406,49 @@
             pointer-events: auto;
         }
         
+        /* NOTIFICATIONS */
+        .notification {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            animation: slideInRight 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(400px); opacity: 0; }
+        }
+        
+        .notification.removing {
+            animation: slideOutRight 0.3s ease forwards;
+        }
+        
+        .notification-success {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+        }
+        
+        .notification-error {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+        }
+        
+        .notification-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
         .modal-content {
             background: white;
             border-radius: 24px;
@@ -871,6 +914,8 @@
     
     <!-- APP -->
     <div class="app-container" id="appContainer">
+        <div id="notificationContainer" style="position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 400px;"></div>
+        
         <div class="app-header">
             <h1>מנהל משלוחי בטון</h1>
             <div class="header-right">
@@ -1147,6 +1192,32 @@
 
         let currentUser = null, currentUserData = null, currentDeliveryId = null, drivers = [];
         
+        // Notification system (replaces alert popups)
+        function showNotification(message, type = 'success', duration = 3000) {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <span>${message}</span>
+                <span onclick="this.parentElement.click();" style="cursor: pointer; opacity: 0.8;">✕</span>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Auto remove after duration
+            const timeout = setTimeout(() => {
+                notification.classList.add('removing');
+                setTimeout(() => notification.remove(), 300);
+            }, duration);
+            
+            // Manual close
+            notification.onclick = () => {
+                clearTimeout(timeout);
+                notification.classList.add('removing');
+                setTimeout(() => notification.remove(), 300);
+            };
+        }
+        
         // Simple password hash function (not cryptographically secure for production)
         async function hashPassword(password) {
             const encoder = new TextEncoder();
@@ -1175,30 +1246,30 @@
             const confirm = document.getElementById('newPasswordConfirm').value;
             
             if (!current || !newPass || !confirm) {
-                alert('אנא מלא את כל השדות');
+                showNotification('אנא מלא את כל השדות', 'error');
                 return;
             }
             
             if (newPass.length < 8) {
-                alert('הסיסמה החדשה חייבת להיות לפחות 8 תווים');
+                showNotification('showNotification('הסיסמה החדשה חייבת להיות לפחות 8 תווים', 'error');
                 return;
             }
             
             if (newPass !== confirm) {
-                alert('הסיסמאות אינן תואמות');
+                showNotification('הסיסמאות אינן תואמות');
                 return;
             }
             
             try {
                 const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
-                if (invitationDoc.empty) return alert('חשבון לא נמצא');
+                if (invitationDoc.empty) return showNotification('חשבון לא נמצא');
                 
                 const inviteId = invitationDoc.docs[0].id;
                 const stored = invitationDoc.docs[0].data().password;
                 const currentHash = await hashPassword(current);
                 
                 if (stored !== currentHash) {
-                    alert('הסיסמה הנוכחית אינה נכונה');
+                    showNotification('הסיסמה הנוכחית אינה נכונה');
                     return;
                 }
                 
@@ -1209,8 +1280,8 @@
                 });
                 
                 closeModal('changePasswordModal');
-                alert('הסיסמה שונתה בהצלחה');
-            } catch (error) { alert('שגיאה: ' + error.message); }
+                showNotification('הסיסמה שונתה בהצלחה', 'success');
+            } catch (error) { showNotification('שגיאה: ' + error.message); }
         }
         
         async function resetPassword() {
@@ -1218,23 +1289,23 @@
             const confirm = document.getElementById('resetPasswordConfirm').value;
             
             if (!newPass || !confirm) {
-                alert('אנא מלא את כל השדות');
+                showNotification('אנא מלא את כל השדות', 'error');
                 return;
             }
             
             if (newPass.length < 8) {
-                alert('הסיסמה החדשה חייבת להיות לפחות 8 תווים');
+                showNotification('showNotification('הסיסמה החדשה חייבת להיות לפחות 8 תווים', 'error');
                 return;
             }
             
             if (newPass !== confirm) {
-                alert('הסיסמאות אינן תואמות');
+                showNotification('הסיסמאות אינן תואמות');
                 return;
             }
             
             try {
                 const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
-                if (invitationDoc.empty) return alert('חשבון לא נמצא');
+                if (invitationDoc.empty) return showNotification('חשבון לא נמצא');
                 
                 const inviteId = invitationDoc.docs[0].id;
                 const newHash = await hashPassword(newPass);
@@ -1244,8 +1315,8 @@
                 });
                 
                 closeModal('resetPasswordModal');
-                alert('הסיסמה אופסה בהצלחה');
-            } catch (error) { alert('שגיאה: ' + error.message); }
+                showNotification('הסיסמה אופסה בהצלחה', 'success');
+            } catch (error) { showNotification('שגיאה: ' + error.message); }
         }
         
         async function setFirstLoginPassword() {
@@ -1253,23 +1324,23 @@
             const confirm = document.getElementById('firstLoginPasswordConfirm').value;
             
             if (!password || !confirm) {
-                alert('אנא מלא את כל השדות');
+                showNotification('אנא מלא את כל השדות', 'error');
                 return;
             }
             
             if (password.length < 8) {
-                alert('הסיסמה חייבת להיות לפחות 8 תווים');
+                showNotification('showNotification('הסיסמה חייבת להיות לפחות 8 תווים', 'error');
                 return;
             }
             
             if (password !== confirm) {
-                alert('הסיסמאות אינן תואמות');
+                showNotification('הסיסמאות אינן תואמות');
                 return;
             }
             
             try {
                 const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
-                if (invitationDoc.empty) return alert('חשבון לא נמצא');
+                if (invitationDoc.empty) return showNotification('חשבון לא נמצא');
                 
                 const inviteId = invitationDoc.docs[0].id;
                 const passwordHash = await hashPassword(password);
@@ -1281,8 +1352,8 @@
                 // Close modal and show dashboard
                 document.getElementById('firstLoginPasswordModal').style.display = 'none';
                 switchView('dashboard');
-                alert('✅ סיסמה הוגדרה בהצלחה! ברוך הבא לאפליקציה');
-            } catch (error) { alert('שגיאה: ' + error.message); }
+                showNotification('✅ סיסמה הוגדרה בהצלחה! ברוך הבא לאפליקציה', 'success');
+            } catch (error) { showNotification('שגיאה: ' + error.message); }
         }
         
         function openDeactivateDriverModal() {
@@ -1312,7 +1383,7 @@
                 }
                 
                 document.getElementById('driversListContent').innerHTML = html || '<p>אין נהגים</p>';
-            } catch (error) { alert('שגיאה: ' + error.message); }
+            } catch (error) { showNotification('שגיאה: ' + error.message); }
         }
         
         async function toggleDriverStatus(inviteId, isCurrentlyActive) {
@@ -1321,7 +1392,7 @@
                     active: !isCurrentlyActive
                 });
                 loadDriversList();
-            } catch (error) { alert('שגיאה: ' + error.message); }
+            } catch (error) { showNotification('שגיאה: ' + error.message); }
         }
 
         function generateInvitationCode() {
@@ -1510,7 +1581,7 @@
             try {
                 await db.collection('deliveries').doc(id).delete();
                 loadDeliveries();
-            } catch (error) { alert('שגיאה: ' + error.message); }
+            } catch (error) { showNotification('שגיאה: ' + error.message); }
         }
 
         function switchView(viewName) {
@@ -1557,7 +1628,7 @@
 
         async function updateProfile() {
             const name = document.getElementById('editName').value.trim();
-            if (!name) { alert('אנא הזן שם'); return; }
+            if (!name) { showNotification('אנא הזן שם'); return; }
             
             try {
                 // Update localStorage
@@ -1578,9 +1649,9 @@
                 loadSettings();
                 
                 // Show success message
-                alert('✅ השם שונה בהצלחה');
+                showNotification('✅ השם שונה בהצלחה', 'success');
             } catch (error) { 
-                alert('שגיאה בשמירת השם: ' + error.message); 
+                showNotification('שגיאה בשמירת השם: ' + error.message); 
             }
         }
 
@@ -1637,7 +1708,7 @@
                 closeModal('editDeliveryModal');
                 loadDeliveries();
                 loadDashboard();
-            } catch (error) { alert('שגיאה: ' + error.message); }
+            } catch (error) { showNotification('שגיאה: ' + error.message); }
         }
 
         async function createDelivery() {
@@ -1667,7 +1738,7 @@
                 });
                 closeModal('newDeliveryModal');
                 loadDeliveries();
-            } catch (error) { alert('שגיאה: ' + error.message); }
+            } catch (error) { showNotification('שגיאה: ' + error.message); }
         }
 
         function openCompleteModal(id) {
@@ -1733,7 +1804,7 @@
                     } catch (uploadError) {
                         console.error('Image upload error:', uploadError);
                         console.error('Error message:', uploadError.message);
-                        alert('שגיאה בהעלאת תמונה: ' + uploadError.message);
+                        showNotification('שגיאה בהעלאת תמונה: ' + uploadError.message);
                         return;
                     }
                 }
@@ -1756,7 +1827,7 @@
                 loadDashboard();
             } catch (error) { 
                 console.error('Delivery submission error:', error);
-                alert('שגיאה: ' + error.message); 
+                showNotification('שגיאה: ' + error.message); 
             }
         }
 
@@ -1771,7 +1842,7 @@
                 const roleLabels = {driver: 'נהג', admin_driver: 'נהג מנהל', cement: 'חברת בטון'};
                 document.getElementById('inviteMessage').innerHTML = `<div class="message success-msg"><strong>הזמנה!</strong><br/>קוד: <strong>${code}</strong><br/>תפקיד: ${roleLabels[role]}</div>`;
                 document.getElementById('inviteEmail').value = '';
-            } catch (error) { alert('שגיאה: ' + error.message); }
+            } catch (error) { showNotification('שגיאה: ' + error.message); }
         }
 
         function openModal(id) { document.getElementById(id).classList.add('active'); }
