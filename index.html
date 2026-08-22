@@ -657,7 +657,6 @@
             document.getElementById('loginContainer').style.display = 'none';
             document.getElementById('appContainer').style.display = 'flex';
             
-            document.getElementById('userName').textContent = currentUser.name;
             const initials = currentUser.name[0].toUpperCase();
             const color = ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'][Math.floor(Math.random() * 5)];
             const avatar = document.getElementById('userAvatar');
