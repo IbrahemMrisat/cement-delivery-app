@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>מנהל משלוחי בטון</title>
     
     <!-- Firebase SDK (Browser compatible) -->
@@ -15,135 +15,109 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
         
-        html {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
         }
         
-        body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+        /* LOGIN PAGE */
+        .login-container {
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             padding: 20px;
         }
         
-        .login-container {
+        .login-box {
             background: white;
-            border-radius: 12px;
-            padding: 40px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            max-width: 500px;
+            border-radius: 16px;
+            padding: 30px 20px;
             width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .login-box h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
             text-align: center;
         }
         
-        .login-container h1 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 28px;
-        }
-        
-        .login-container p {
-            color: #666;
-            margin-bottom: 30px;
+        .login-box p {
             font-size: 14px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 25px;
         }
         
+        /* APP PAGE */
         .app-container {
             display: none;
-            width: 100%;
-            max-width: 1400px;
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-            min-height: 100vh;
+            flex-direction: column;
+            height: 100vh;
+            background: #f5f5f5;
         }
         
+        /* HEADER */
         .app-header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 20px 30px;
+            padding: 15px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
         
         .app-header h1 {
-            font-size: 24px;
+            font-size: 20px;
+            font-weight: 600;
         }
         
-        .user-info {
+        .header-right {
             display: flex;
+            gap: 12px;
             align-items: center;
-            gap: 15px;
         }
         
         .user-avatar {
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            color: white;
+            background: rgba(255,255,255,0.3);
+            font-size: 14px;
         }
         
         .logout-btn {
             background: rgba(255,255,255,0.2);
-            border: 1px solid white;
+            border: none;
             color: white;
-            padding: 8px 16px;
+            padding: 6px 12px;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s;
+            font-size: 12px;
             font-family: inherit;
         }
         
-        .logout-btn:hover {
-            background: rgba(255,255,255,0.3);
-        }
-        
-        .app-content {
-            display: grid;
-            grid-template-columns: 250px 1fr;
-            min-height: calc(100vh - 80px);
-        }
-        
-        .sidebar {
-            background: #f5f5f5;
-            border-left: 1px solid #e0e0e0;
-            padding: 20px 0;
-        }
-        
-        .nav-item {
-            padding: 15px 20px;
-            cursor: pointer;
-            border-left: 3px solid transparent;
-            transition: all 0.3s;
-            color: #333;
-            text-align: right;
-        }
-        
-        .nav-item:hover {
-            background: #e8e8e8;
-        }
-        
-        .nav-item.active {
-            border-left-color: #667eea;
-            background: #e8f0ff;
-            color: #667eea;
-            font-weight: bold;
-        }
-        
-        .main-content {
-            padding: 30px;
+        /* MAIN CONTENT */
+        .content-area {
+            flex: 1;
             overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 80px;
         }
         
         .view-section {
@@ -155,30 +129,65 @@
         }
         
         h2 {
+            font-size: 20px;
             color: #333;
             margin-bottom: 20px;
-            font-size: 22px;
+            font-weight: 600;
         }
         
+        /* STATS BOX */
+        .stats-box {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* FORMS */
         .form-group {
-            margin-bottom: 15px;
+            margin-bottom: 16px;
         }
         
         label {
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             color: #333;
             font-weight: 500;
-            text-align: right;
+            font-size: 14px;
         }
         
         input, select, textarea {
             width: 100%;
-            padding: 10px;
+            padding: 12px;
             border: 1px solid #ddd;
-            border-radius: 6px;
+            border-radius: 8px;
             font-family: inherit;
-            font-size: 14px;
+            font-size: 16px;
             text-align: right;
         }
         
@@ -188,14 +197,18 @@
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
         }
         
+        /* BUTTONS */
         .btn {
-            padding: 10px 20px;
+            padding: 12px 20px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 14px;
-            transition: all 0.3s;
+            font-weight: 600;
             font-family: inherit;
+            transition: all 0.3s;
+            width: 100%;
+            text-align: center;
         }
         
         .btn-primary {
@@ -203,27 +216,18 @@
             color: white;
         }
         
-        .btn-primary:hover {
+        .btn-primary:active {
             background: #5568d3;
         }
         
         .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 1px solid #667eea;
+        }
+        
+        .btn-secondary:active {
             background: #f0f0f0;
-            color: #333;
-            border: 1px solid #ddd;
-        }
-        
-        .btn-secondary:hover {
-            background: #e0e0e0;
-        }
-        
-        .btn-danger {
-            background: #e74c3c;
-            color: white;
-        }
-        
-        .btn-danger:hover {
-            background: #c0392b;
         }
         
         .btn-success {
@@ -231,68 +235,117 @@
             color: white;
         }
         
-        .btn-success:hover {
-            background: #229954;
+        /* CARDS */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .card-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-info {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .card-info div {
+            margin-bottom: 4px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .badge-pending { background: #ffeaa7; color: #d63031; }
+        .badge-in-route { background: #74b9ff; color: #0984e3; }
+        .badge-in-progress { background: #dfe6e9; color: #2d3436; }
+        .badge-completed { background: #55efc4; color: #00b894; }
+        .badge-rejected { background: #fd79a8; color: #e84393; }
+        
+        /* TABLES */
+        .table-wrapper {
+            overflow-x: auto;
         }
         
         table {
             width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
         }
         
         table th {
-            background: #f5f5f5;
+            background: #f0f0f0;
             padding: 12px;
             text-align: right;
             font-weight: 600;
+            font-size: 12px;
             color: #333;
-            border-bottom: 2px solid #ddd;
+            border-bottom: 1px solid #ddd;
         }
         
         table td {
             padding: 12px;
             border-bottom: 1px solid #e0e0e0;
-            text-align: right;
+            font-size: 13px;
         }
         
-        table tr:hover {
-            background: #f9f9f9;
+        /* NAVIGATION BAR */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+            padding: 8px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
         }
         
-        .status-badge {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #999;
+            font-size: 10px;
+            font-family: inherit;
+            transition: color 0.3s;
+        }
+        
+        .nav-btn.active {
+            color: #667eea;
             font-weight: 600;
         }
         
-        .status-pending {
-            background: #ffeaa7;
-            color: #d63031;
+        .nav-icon {
+            font-size: 20px;
         }
         
-        .status-in-route {
-            background: #74b9ff;
-            color: #0984e3;
-        }
-        
-        .status-in-progress {
-            background: #dfe6e9;
-            color: #2d3436;
-        }
-        
-        .status-completed {
-            background: #55efc4;
-            color: #00b894;
-        }
-        
-        .status-rejected {
-            background: #fd79a8;
-            color: #e84393;
-        }
-        
+        /* MODAL */
         .modal {
             display: none;
             position: fixed;
@@ -302,8 +355,7 @@
             bottom: 0;
             background: rgba(0,0,0,0.5);
             z-index: 1000;
-            align-items: center;
-            justify-content: center;
+            align-items: flex-end;
         }
         
         .modal.active {
@@ -312,229 +364,201 @@
         
         .modal-content {
             background: white;
-            border-radius: 12px;
-            padding: 30px;
-            max-width: 500px;
-            width: 90%;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            border-radius: 20px 20px 0 0;
+            padding: 30px 20px 20px;
             max-height: 90vh;
             overflow-y: auto;
         }
         
         .modal-header {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 600;
             margin-bottom: 20px;
             color: #333;
-            text-align: right;
+            text-align: center;
         }
         
         .modal-footer {
-            display: flex;
-            gap: 10px;
-            justify-content: flex-start;
-            margin-top: 20px;
-        }
-        
-        .delivery-card {
-            background: #f9f9f9;
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .delivery-card:hover {
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            transform: translateY(-2px);
-        }
-        
-        .delivery-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        
-        .delivery-card-id {
-            font-weight: 600;
-            color: #333;
-        }
-        
-        .delivery-card-info {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
-            font-size: 14px;
-            color: #666;
-            text-align: right;
+            margin-top: 20px;
+        }
+        
+        .modal-footer .btn {
+            margin: 0;
         }
         
         .image-preview {
             width: 100%;
             max-width: 300px;
             margin-top: 10px;
-            border-radius: 6px;
+            border-radius: 8px;
+            display: block;
+        }
+        
+        .image-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .image-actions button {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
         }
         
         .error-msg {
             background: #fee;
             color: #c33;
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-            border-right: 4px solid #c33;
-            text-align: right;
+            border-left: 4px solid #c33;
         }
         
         .success-msg {
             background: #efe;
             color: #3c3;
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-            border-right: 4px solid #3c3;
-            text-align: right;
+            border-left: 4px solid #3c3;
         }
         
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
-        }
-        
-        .stat-card {
-            color: white;
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-        }
-        
-        .stat-card > div:first-child {
-            font-size: 32px;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-        
-        @media (max-width: 768px) {
-            .app-content {
-                grid-template-columns: 1fr;
+        /* RESPONSIVENESS */
+        @media (min-width: 768px) {
+            .bottom-nav {
+                display: none;
             }
             
-            .sidebar {
-                display: flex;
-                gap: 10px;
-                padding: 10px;
-                border-left: none;
-                border-bottom: 1px solid #e0e0e0;
-                overflow-x: auto;
+            .content-area {
+                padding-bottom: 20px;
             }
             
-            .nav-item {
-                white-space: nowrap;
-                padding: 10px 15px;
+            .modal {
+                align-items: center;
+                justify-content: center;
             }
             
-            .app-header {
-                flex-direction: column;
-                gap: 15px;
+            .modal-content {
+                width: 90%;
+                max-width: 500px;
+                border-radius: 12px;
+                max-height: 80vh;
             }
             
-            .user-info {
-                width: 100%;
-                justify-content: space-between;
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .modal-footer {
+                grid-template-columns: 1fr 1fr;
             }
         }
     </style>
 </head>
 <body>
-    <!-- Login View -->
+    <!-- LOGIN VIEW -->
     <div class="login-container" id="loginContainer">
-        <h1>מנהל משלוחי בטון</h1>
-        <p>כניסה עם אימייל וקוד הזמנה</p>
-        <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <div class="login-box">
+            <h1>מנהל משלוחי בטון</h1>
+            <p>כניסה עם אימייל וקוד הזמנה</p>
+            
             <div class="form-group">
                 <label>אימייל:</label>
                 <input type="email" id="loginEmail" placeholder="your@email.com">
             </div>
+            
             <div class="form-group">
                 <label>קוד הזמנה:</label>
                 <input type="text" id="invitationCode" placeholder="קוד שהתקבל בהזמנה">
             </div>
-            <button class="btn btn-primary" style="width: 100%;" onclick="handleLogin()">כניסה</button>
+            
+            <button class="btn btn-primary" onclick="handleLogin()">כניסה</button>
+            <div id="loginMessage" style="margin-top: 15px;"></div>
         </div>
-        <div id="loginMessage"></div>
     </div>
     
-    <!-- App View -->
+    <!-- APP VIEW -->
     <div class="app-container" id="appContainer">
         <div class="app-header">
             <h1>מנהל משלוחי בטון</h1>
-            <div class="user-info">
+            <div class="header-right">
                 <div class="user-avatar" id="userAvatar"></div>
-                <div id="userName"></div>
                 <button class="logout-btn" onclick="logout()">התנתק</button>
             </div>
         </div>
         
-        <div class="app-content">
-            <!-- Sidebar Navigation -->
-            <div class="sidebar">
-                <div class="nav-item active" onclick="switchView('dashboard')">📊 לוח בקרה</div>
-                <div class="nav-item" onclick="switchView('deliveries')">🚚 משלוחים</div>
-                <div class="nav-item" id="inviteNav" style="display:none;" onclick="switchView('invite')">📧 הזמנות</div>
-                <div class="nav-item" onclick="switchView('settings')">⚙️ הגדרות</div>
+        <div class="content-area">
+            <!-- Dashboard -->
+            <div class="view-section active" id="dashboardView">
+                <h2>לוח בקרה</h2>
+                <div id="dashboardContent"></div>
             </div>
             
-            <!-- Main Content -->
-            <div class="main-content">
-                <!-- Dashboard View -->
-                <div class="view-section active" id="dashboardView">
-                    <h2>לוח בקרה</h2>
-                    <div id="dashboardContent"></div>
-                </div>
-                
-                <!-- Deliveries View -->
-                <div class="view-section" id="deliveriesView">
-                    <h2>משלוחים</h2>
-                    <button class="btn btn-primary" id="newDeliveryBtn" style="margin-bottom: 20px; display: none;" onclick="openNewDeliveryModal()">+ משלוח חדש</button>
-                    <div id="deliveriesContent"></div>
-                </div>
-                
-                <!-- Invite View (Owner Only) -->
-                <div class="view-section" id="inviteView">
-                    <h2>הזמנות למשלחים</h2>
-                    <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-                        <div class="form-group">
-                            <label>אימייל המשתמש:</label>
-                            <input type="email" id="inviteEmail" placeholder="driver@example.com">
-                        </div>
-                        <div class="form-group">
-                            <label>תפקיד:</label>
-                            <select id="inviteRole">
-                                <option value="driver">נהג</option>
-                                <option value="cement">חברת בטון</option>
-                            </select>
-                        </div>
-                        <button class="btn btn-primary" onclick="sendInvite()">שלח הזמנה</button>
+            <!-- Deliveries -->
+            <div class="view-section" id="deliveriesView">
+                <h2>משלוחים</h2>
+                <button class="btn btn-primary" id="newDeliveryBtn" style="display: none; margin-bottom: 20px;" onclick="openNewDeliveryModal()">+ משלוח חדש</button>
+                <div id="deliveriesContent"></div>
+            </div>
+            
+            <!-- Invitations -->
+            <div class="view-section" id="inviteView">
+                <h2>הזמנות</h2>
+                <div class="card">
+                    <div class="form-group">
+                        <label>אימייל:</label>
+                        <input type="email" id="inviteEmail" placeholder="driver@example.com">
                     </div>
-                    <div id="inviteMessage"></div>
+                    <div class="form-group">
+                        <label>תפקיד:</label>
+                        <select id="inviteRole">
+                            <option value="driver">נהג</option>
+                            <option value="cement">חברת בטון</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="sendInvite()">שלח הזמנה</button>
                 </div>
-                
-                <!-- Settings View -->
-                <div class="view-section" id="settingsView">
-                    <h2>הגדרות</h2>
-                    <div style="background: #f9f9f9; padding: 20px; border-radius: 8px;">
-                        <p><strong>שם משתמש:</strong> <span id="settingsName"></span></p>
-                        <p><strong>אימייל:</strong> <span id="settingsEmail"></span></p>
-                        <p><strong>תפקיד:</strong> <span id="settingsRole"></span></p>
-                        <p><strong>תאריך הצטרפות:</strong> <span id="settingsJoinDate"></span></p>
+                <div id="inviteMessage"></div>
+            </div>
+            
+            <!-- Settings -->
+            <div class="view-section" id="settingsView">
+                <h2>הגדרות</h2>
+                <div class="card">
+                    <div class="card-info">
+                        <div><strong>שם:</strong> <span id="settingsName"></span></div>
+                        <div><strong>אימייל:</strong> <span id="settingsEmail"></span></div>
+                        <div><strong>תפקיד:</strong> <span id="settingsRole"></span></div>
+                        <div><strong>הצטרפות:</strong> <span id="settingsJoinDate"></span></div>
                     </div>
                 </div>
             </div>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <button class="nav-btn active" onclick="switchView('dashboard')">
+                <div class="nav-icon">📊</div>
+                <div>לוח בקרה</div>
+            </button>
+            <button class="nav-btn" onclick="switchView('deliveries')">
+                <div class="nav-icon">🚚</div>
+                <div>משלוחים</div>
+            </button>
+            <button class="nav-btn" id="inviteNavBtn" style="display: none;" onclick="switchView('invite')">
+                <div class="nav-icon">📧</div>
+                <div>הזמנות</div>
+            </button>
+            <button class="nav-btn" onclick="switchView('settings')">
+                <div class="nav-icon">⚙️</div>
+                <div>הגדרות</div>
+            </button>
         </div>
     </div>
     
@@ -551,7 +575,7 @@
                 <input type="text" id="clientName" placeholder="שם חברת הבטון">
             </div>
             <div class="form-group">
-                <label>כתובת משלוח:</label>
+                <label>כתובת:</label>
                 <input type="text" id="deliveryAddress" placeholder="כתובת">
             </div>
             <div class="form-group">
@@ -559,7 +583,7 @@
                 <input type="number" id="assignedWeight" placeholder="0" min="0" step="0.1">
             </div>
             <div class="modal-footer">
-                <button class="btn btn-primary" onclick="createDelivery()">צור משלוח</button>
+                <button class="btn btn-primary" onclick="createDelivery()">צור</button>
                 <button class="btn btn-secondary" onclick="closeModal('newDeliveryModal')">ביטול</button>
             </div>
         </div>
@@ -593,9 +617,9 @@
                 </select>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-success" onclick="submitDelivery()">שלח</button>
-                <button class="btn btn-secondary" onclick="closeModal('completeDeliveryModal')">ביטול</button>
+                <button class="btn btn-success" style="grid-column: 1/3;" onclick="submitDelivery()">שלח</button>
             </div>
+            <button class="btn btn-secondary" style="margin-top: 10px;" onclick="closeModal('completeDeliveryModal')">ביטול</button>
         </div>
     </div>
 
@@ -611,48 +635,42 @@
             measurementId: "G-6CRVCEEF57"
         };
 
-        // Initialize Firebase
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const storage = firebase.storage();
 
-        // Global State
         let currentUser = null;
         let currentUserData = null;
         let currentDeliveryId = null;
         let drivers = [];
 
-        // Generate random invitation code
         function generateInvitationCode() {
             return Math.random().toString(36).substring(2, 8).toUpperCase();
         }
 
-        // Simple login with email + invitation code
         async function handleLogin() {
             const email = document.getElementById('loginEmail').value.trim();
             const code = document.getElementById('invitationCode').value.trim();
             const messageDiv = document.getElementById('loginMessage');
 
             if (!email || !code) {
-                messageDiv.innerHTML = '<div class="error-msg">אנא מלא את כל השדות</div>';
+                messageDiv.innerHTML = '<div class="message error-msg">אנא מלא את כל השדות</div>';
                 return;
             }
 
             try {
-                // Check if invitation exists with this code
                 const invitationsSnapshot = await db.collection('invitations')
                     .where('email', '==', email)
                     .where('code', '==', code)
                     .get();
 
                 if (invitationsSnapshot.empty) {
-                    messageDiv.innerHTML = '<div class="error-msg">אימייל או קוד הזמנה לא נכונים</div>';
+                    messageDiv.innerHTML = '<div class="message error-msg">אימייל או קוד לא נכונים</div>';
                     return;
                 }
 
                 const inviteData = invitationsSnapshot.docs[0].data();
                 
-                // Create or update user in localStorage (simple auth)
                 const userData = {
                     email: email,
                     role: inviteData.role,
@@ -661,33 +679,26 @@
                     uid: Math.random().toString(36).substring(2, 11)
                 };
 
-                // Store in localStorage for session
                 localStorage.setItem('currentUser', JSON.stringify(userData));
-
                 currentUser = userData;
                 currentUserData = userData;
                 await loadUserData();
                 showApp();
 
             } catch (error) {
-                console.error('Login error:', error);
-                messageDiv.innerHTML = '<div class="error-msg">שגיאה בכניסה: ' + error.message + '</div>';
+                messageDiv.innerHTML = '<div class="message error-msg">שגיאה: ' + error.message + '</div>';
             }
         }
 
         async function loadUserData() {
             if (!currentUser) return;
-
-            // Load drivers for owner
             if (currentUserData.role === 'owner') {
                 const driversSnapshot = await db.collection('invitations')
                     .where('role', '==', 'driver')
                     .get();
-                
                 drivers = driversSnapshot.docs.map(doc => ({
                     email: doc.data().email,
-                    name: doc.data().email.split('@')[0],
-                    role: 'driver'
+                    name: doc.data().email.split('@')[0]
                 }));
             }
         }
@@ -696,7 +707,6 @@
             document.getElementById('loginContainer').style.display = 'none';
             document.getElementById('appContainer').style.display = 'flex';
 
-            // Set user info
             document.getElementById('userName').textContent = currentUser.name || currentUser.email;
             const initials = (currentUser.name || currentUser.email)[0].toUpperCase();
             const colors = ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'];
@@ -705,16 +715,11 @@
             avatar.textContent = initials;
             avatar.style.backgroundColor = color;
 
-            // Setup navigation based on role
             if (currentUserData.role === 'owner') {
-                document.getElementById('inviteNav').style.display = 'block';
-                document.getElementById('newDeliveryBtn').style.display = 'inline-block';
-            } else {
-                document.getElementById('inviteNav').style.display = 'none';
-                document.getElementById('newDeliveryBtn').style.display = 'none';
+                document.getElementById('inviteNavBtn').style.display = 'flex';
+                document.getElementById('newDeliveryBtn').style.display = 'block';
             }
 
-            // Load dashboard
             loadDashboard();
         }
 
@@ -722,10 +727,10 @@
             const content = document.getElementById('dashboardContent');
             
             if (currentUserData.role === 'owner') {
-                const deliveriesSnapshot = await db.collection('deliveries')
+                const snapshot = await db.collection('deliveries')
                     .where('ownerEmail', '==', currentUser.email)
                     .get();
-                const deliveries = deliveriesSnapshot.docs.map(doc => doc.data());
+                const deliveries = snapshot.docs.map(doc => doc.data());
 
                 const stats = {
                     total: deliveries.length,
@@ -735,57 +740,54 @@
                 };
 
                 content.innerHTML = `
-                    <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; text-align: center;">
-                            <div>
-                                <div style="font-size: 24px; font-weight: bold; color: #667eea;">${stats.total}</div>
-                                <div style="font-size: 12px; color: #666;">סה״כ משלוחים</div>
+                    <div class="stats-box">
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-number" style="color: #667eea;">${stats.total}</div>
+                                <div class="stat-label">סה״כ משלוחים</div>
                             </div>
-                            <div>
-                                <div style="font-size: 24px; font-weight: bold; color: #27ae60;">${stats.completed}</div>
-                                <div style="font-size: 12px; color: #666;">הושלמו</div>
+                            <div class="stat-item">
+                                <div class="stat-number" style="color: #27ae60;">${stats.completed}</div>
+                                <div class="stat-label">הושלמו</div>
                             </div>
-                            <div>
-                                <div style="font-size: 24px; font-weight: bold; color: #f39c12;">${stats.pending}</div>
-                                <div style="font-size: 12px; color: #666;">ממתינים</div>
+                            <div class="stat-item">
+                                <div class="stat-number" style="color: #f39c12;">${stats.pending}</div>
+                                <div class="stat-label">ממתינים</div>
                             </div>
-                            <div>
-                                <div style="font-size: 24px; font-weight: bold; color: #3498db;">${stats.inProgress}</div>
-                                <div style="font-size: 12px; color: #666;">בתהליך</div>
+                            <div class="stat-item">
+                                <div class="stat-number" style="color: #3498db;">${stats.inProgress}</div>
+                                <div class="stat-label">בתהליך</div>
                             </div>
                         </div>
                     </div>
                 `;
             } else if (currentUserData.role === 'driver') {
-                const deliveriesSnapshot = await db.collection('deliveries')
+                const snapshot = await db.collection('deliveries')
                     .where('driverEmail', '==', currentUser.email)
                     .get();
-                const deliveries = deliveriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
+                const deliveries = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 const pending = deliveries.filter(d => !d.completed);
-                const completed = deliveries.filter(d => d.completed);
 
                 content.innerHTML = `
-                    <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: center;">
-                            <div>
-                                <div style="font-size: 24px; font-weight: bold; color: #e74c3c;">${pending.length}</div>
-                                <div style="font-size: 12px; color: #666;">ממתינים</div>
+                    <div class="stats-box">
+                        <div class="stats-grid" style="grid-template-columns: 1fr 1fr;">
+                            <div class="stat-item">
+                                <div class="stat-number" style="color: #e74c3c;">${pending.length}</div>
+                                <div class="stat-label">ממתינים</div>
                             </div>
-                            <div>
-                                <div style="font-size: 24px; font-weight: bold; color: #27ae60;">${completed.length}</div>
-                                <div style="font-size: 12px; color: #666;">הושלמו</div>
+                            <div class="stat-item">
+                                <div class="stat-number" style="color: #27ae60;">${deliveries.filter(d => d.completed).length}</div>
+                                <div class="stat-label">הושלמו</div>
                             </div>
                         </div>
                     </div>
-                    <h3 style="margin-top: 15px; margin-bottom: 10px; font-size: 16px;">משלוחים ממתינים:</h3>
-                    ${pending.length > 0 ? pending.map(d => `
-                        <div class="delivery-card" onclick="openCompleteModal('${d.id}')">
-                            <div class="delivery-card-header">
-                                <div class="delivery-card-id">${d.clientName}</div>
-                                <span class="status-badge status-${d.status.replace(' ', '-')}">${d.status}</span>
+                    ${pending.length > 0 ? '<h3 style="font-size: 16px; margin-top: 15px; margin-bottom: 10px;">משלוחים ממתינים:</h3>' + pending.map(d => `
+                        <div class="card" onclick="openCompleteModal('${d.id}')">
+                            <div class="card-title">
+                                ${d.clientName}
+                                <span class="badge badge-${d.status.replace(' ', '-')}">${d.status}</span>
                             </div>
-                            <div class="delivery-card-info">
+                            <div class="card-info">
                                 <div>📍 ${d.locationAddress}</div>
                                 <div>⚖️ ${d.assignedWeight} טון</div>
                             </div>
@@ -793,19 +795,10 @@
                     `).join('') : '<p>אין משלוחים ממתינים</p>'}
                 `;
             } else if (currentUserData.role === 'cement') {
-                const deliveriesSnapshot = await db.collection('deliveries')
+                const snapshot = await db.collection('deliveries')
                     .where('status', '==', 'הושלם')
                     .get();
-                const deliveries = deliveriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-                content.innerHTML = `
-                    <div style="background: #f9f9f9; padding: 15px; border-radius: 8px;">
-                        <div style="text-align: center;">
-                            <div style="font-size: 24px; font-weight: bold; color: #27ae60;">${deliveries.length}</div>
-                            <div style="font-size: 12px; color: #666;">משלוחים שהושלמו</div>
-                        </div>
-                    </div>
-                `;
+                content.innerHTML = `<div class="stats-box"><div style="text-align: center;"><div style="font-size: 28px; font-weight: bold; color: #27ae60;">${snapshot.size}</div><div style="color: #666;">משלוחים שהושלמו</div></div></div>`;
             }
         }
 
@@ -825,40 +818,40 @@
             const deliveries = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
             if (deliveries.length === 0) {
-                content.innerHTML = '<p>אין משלוחים</p>';
+                content.innerHTML = '<p style="color: #666;">אין משלוחים</p>';
                 return;
             }
 
-            let html = '<table><thead><tr>';
-            html += '<th>לקוח</th><th>נהג</th><th>כתובת</th><th>משקל צפוי</th><th>משקל בפועל</th><th>סטטוס</th>';
-            if (currentUserData.role === 'driver') html += '<th>פעולות</th>';
-            html += '</tr></thead><tbody>';
-
-            deliveries.forEach(d => {
-                html += `<tr>
-                    <td>${d.clientName}</td>
-                    <td>${d.driverName}</td>
-                    <td>${d.locationAddress}</td>
-                    <td>${d.assignedWeight} טון</td>
-                    <td>${d.actualWeight || '-'}</td>
-                    <td><span class="status-badge status-${d.status.replace(' ', '-')}">${d.status}</span></td>`;
-                
-                if (currentUserData.role === 'driver' && !d.completed) {
-                    html += `<td><button class="btn btn-primary" onclick="openCompleteModal('${d.id}')">השלם</button></td>`;
-                }
-                html += '</tr>';
-            });
-
-            html += '</tbody></table>';
-            content.innerHTML = html;
+            content.innerHTML = deliveries.map(d => `
+                <div class="card">
+                    <div class="card-title">
+                        ${d.clientName}
+                        <span class="badge badge-${d.status.replace(' ', '-')}">${d.status}</span>
+                    </div>
+                    <div class="card-info">
+                        <div>👤 ${d.driverName}</div>
+                        <div>📍 ${d.locationAddress}</div>
+                        <div>⚖️ צפוי: ${d.assignedWeight} טון</div>
+                        ${d.actualWeight ? `<div>⚖️ בפועל: ${d.actualWeight} טון</div>` : ''}
+                        ${d.approvalId ? `<div>📋 אישור: ${d.approvalId}</div>` : ''}
+                        ${d.approvalImage ? `
+                            <div style="margin-top: 10px;">
+                                <img src="${d.approvalImage}" style="width: 100%; max-width: 200px; border-radius: 6px; margin-bottom: 8px;">
+                                <a href="${d.approvalImage}" download style="display: inline-block; padding: 6px 12px; background: #667eea; color: white; border-radius: 6px; text-decoration: none; font-size: 12px;">⬇️ הורד תמונה</a>
+                            </div>
+                        ` : ''}
+                    </div>
+                    ${currentUserData.role === 'driver' && !d.completed ? `<button class="btn btn-primary" style="margin-top: 10px;" onclick="openCompleteModal('${d.id}')">השלם</button>` : ''}
+                </div>
+            `).join('');
         }
 
         function switchView(viewName) {
             document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
 
             document.getElementById(viewName + 'View').classList.add('active');
-            event.target.classList.add('active');
+            event.target.closest('.nav-btn') && event.target.closest('.nav-btn').classList.add('active');
 
             if (viewName === 'deliveries') {
                 loadDeliveries();
@@ -870,45 +863,31 @@
         }
 
         function loadSettings() {
-            document.getElementById('settingsName').textContent = currentUser.name || currentUser.email;
+            document.getElementById('settingsName').textContent = currentUser.name;
             document.getElementById('settingsEmail').textContent = currentUser.email;
-            document.getElementById('settingsRole').textContent = getRoleLabel(currentUserData.role);
+            document.getElementById('settingsRole').textContent = {owner: 'בעלים', driver: 'נהג', cement: 'חברת בטון'}[currentUserData.role];
             document.getElementById('settingsJoinDate').textContent = new Date(currentUserData.createdAt).toLocaleDateString('he-IL');
         }
 
-        function getRoleLabel(role) {
-            const labels = {
-                'owner': 'בעלים',
-                'driver': 'נהג',
-                'cement': 'חברת בטון'
-            };
-            return labels[role] || role;
-        }
-
         function openNewDeliveryModal() {
-            const select = document.getElementById('driverSelect');
-            select.innerHTML = drivers.map(d => `<option value="${d.email}">${d.name}</option>`).join('');
+            document.getElementById('driverSelect').innerHTML = drivers.map(d => `<option value="${d.email}">${d.name}</option>`).join('');
             openModal('newDeliveryModal');
         }
 
         async function createDelivery() {
-            const driverEmail = document.getElementById('driverSelect').value;
-            const driver = drivers.find(d => d.email === driverEmail);
-
-            const deliveryData = {
-                driverEmail: driverEmail,
-                driverName: driver.name,
-                clientName: document.getElementById('clientName').value,
-                locationAddress: document.getElementById('deliveryAddress').value,
-                assignedWeight: parseFloat(document.getElementById('assignedWeight').value),
-                status: 'ממתין',
-                completed: false,
-                createdAt: new Date(),
-                ownerEmail: currentUser.email
-            };
-
             try {
-                await db.collection('deliveries').add(deliveryData);
+                const driver = drivers.find(d => d.email === document.getElementById('driverSelect').value);
+                await db.collection('deliveries').add({
+                    driverEmail: document.getElementById('driverSelect').value,
+                    driverName: driver.name,
+                    clientName: document.getElementById('clientName').value,
+                    locationAddress: document.getElementById('deliveryAddress').value,
+                    assignedWeight: parseFloat(document.getElementById('assignedWeight').value),
+                    status: 'ממתין',
+                    completed: false,
+                    createdAt: new Date(),
+                    ownerEmail: currentUser.email
+                });
                 alert('משלוח נוצר בהצלחה');
                 closeModal('newDeliveryModal');
                 loadDeliveries();
@@ -917,121 +896,77 @@
             }
         }
 
-        function openCompleteModal(deliveryId) {
-            currentDeliveryId = deliveryId;
+        function openCompleteModal(id) {
+            currentDeliveryId = id;
             openModal('completeDeliveryModal');
         }
 
         async function submitDelivery() {
-            const approvalId = document.getElementById('approvalId').value;
-            const actualWeight = document.getElementById('actualWeight').value;
-            const statusSelect = document.getElementById('statusSelect').value;
-            const imageFile = document.getElementById('approvalImage').files[0];
-
-            if (!approvalId || !actualWeight) {
-                alert('אנא מלא את כל השדות');
-                return;
-            }
-
             try {
                 let imageUrl = null;
-
+                const imageFile = document.getElementById('approvalImage').files[0];
                 if (imageFile) {
-                    const storageRef = storage.ref(`approvals/${currentDeliveryId}/${imageFile.name}`);
-                    await storageRef.put(imageFile);
-                    imageUrl = await storageRef.getDownloadURL();
+                    const ref = storage.ref(`approvals/${currentDeliveryId}/${imageFile.name}`);
+                    await ref.put(imageFile);
+                    imageUrl = await ref.getDownloadURL();
                 }
 
                 await db.collection('deliveries').doc(currentDeliveryId).update({
-                    approvalId: approvalId,
-                    actualWeight: parseFloat(actualWeight),
-                    status: statusSelect,
+                    approvalId: document.getElementById('approvalId').value,
+                    actualWeight: parseFloat(document.getElementById('actualWeight').value),
+                    status: document.getElementById('statusSelect').value,
                     approvalImage: imageUrl,
                     completed: true,
-                    completedAt: new Date(),
-                    completedBy: currentUser.email
+                    completedAt: new Date()
                 });
 
-                alert('משלוח עדכן בהצלחה');
+                alert('משלוח עודכן בהצלחה');
                 closeModal('completeDeliveryModal');
                 loadDeliveries();
                 loadDashboard();
-
             } catch (error) {
                 alert('שגיאה: ' + error.message);
             }
         }
 
         async function sendInvite() {
-            const email = document.getElementById('inviteEmail').value.trim();
-            const role = document.getElementById('inviteRole').value;
-
-            if (!email) {
-                alert('אנא הזן אימייל');
-                return;
-            }
-
             try {
-                const invitationCode = generateInvitationCode();
-
+                const code = generateInvitationCode();
                 await db.collection('invitations').add({
-                    email: email,
-                    role: role,
-                    code: invitationCode,
+                    email: document.getElementById('inviteEmail').value.trim(),
+                    role: document.getElementById('inviteRole').value,
+                    code: code,
                     createdAt: new Date(),
-                    createdBy: currentUser.email,
                     used: false
                 });
 
-                const message = document.getElementById('inviteMessage');
-                const roleLabel = role === 'driver' ? 'נהג' : 'חברת בטון';
-                message.innerHTML = `<div class="success-msg">
-                    <strong>הזמנה נוצרה!</strong><br/>
-                    שלח ל-${email}:<br/>
-                    <strong>קוד הזמנה: ${invitationCode}</strong><br/>
-                    תפקיד: ${roleLabel}
-                </div>`;
+                const role = document.getElementById('inviteRole').value === 'driver' ? 'נהג' : 'חברת בטון';
+                document.getElementById('inviteMessage').innerHTML = `<div class="message success-msg"><strong>הזמנה נוצרה!</strong><br/>קוד: <strong>${code}</strong><br/>תפקיד: ${role}</div>`;
                 document.getElementById('inviteEmail').value = '';
-
-                setTimeout(() => {
-                    message.innerHTML = '';
-                }, 10000);
-
             } catch (error) {
                 alert('שגיאה: ' + error.message);
             }
         }
 
-        function openModal(modalId) {
-            document.getElementById(modalId).classList.add('active');
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
         }
 
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.remove('active');
-            const modal = document.getElementById(modalId);
-            modal.querySelectorAll('input[type="text"], input[type="number"], input[type="email"], input[type="file"], select').forEach(input => {
-                input.value = '';
-            });
-            document.getElementById('imagePreview').style.display = 'none';
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
         }
 
-        // Image preview
         document.addEventListener('change', function(e) {
-            if (e.target.id === 'approvalImage') {
-                const file = e.target.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = function(event) {
-                        const preview = document.getElementById('imagePreview');
-                        preview.src = event.target.result;
-                        preview.style.display = 'block';
-                    };
-                    reader.readAsDataURL(file);
-                }
+            if (e.target.id === 'approvalImage' && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('imagePreview').src = event.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(e.target.files[0]);
             }
         });
 
-        // Handle Enter key on login form
         document.addEventListener('keypress', function(e) {
             if (e.key === 'Enter' && document.getElementById('loginContainer').style.display !== 'none') {
                 handleLogin();
@@ -1040,28 +975,16 @@
 
         function logout() {
             localStorage.removeItem('currentUser');
-            currentUser = null;
-            currentUserData = null;
-            document.getElementById('loginContainer').style.display = 'flex';
-            document.getElementById('appContainer').style.display = 'none';
-            document.getElementById('loginEmail').value = '';
-            document.getElementById('invitationCode').value = '';
-            document.getElementById('loginMessage').innerHTML = '';
+            location.reload();
         }
 
-        // Check if user is already logged in
         window.addEventListener('load', async function() {
-            const storedUser = localStorage.getItem('currentUser');
-            if (storedUser) {
-                try {
-                    currentUser = JSON.parse(storedUser);
-                    currentUserData = currentUser;
-                    await loadUserData();
-                    showApp();
-                } catch (error) {
-                    console.error('Error loading user data:', error);
-                    localStorage.removeItem('currentUser');
-                }
+            const stored = localStorage.getItem('currentUser');
+            if (stored) {
+                currentUser = JSON.parse(stored);
+                currentUserData = currentUser;
+                await loadUserData();
+                showApp();
             }
         });
     </script>
