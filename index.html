@@ -855,7 +855,11 @@
                             throw new Error('Failed to get pre-signed URL: ' + presignResponse.status);
                         }
                         
-                        const { uploadUrl, fileKey } = await presignResponse.json();
+                        const responseData = await presignResponse.json();
+                        console.log('Lambda response:', responseData);
+                        console.log('uploadUrl:', responseData.uploadUrl);
+                        console.log('fileKey:', responseData.fileKey);
+                        const { uploadUrl, fileKey } = responseData;
                         console.log('Got pre-signed URL, uploading to S3...');
                         
                         // Step 2: Upload file to S3 using pre-signed URL
