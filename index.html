@@ -420,6 +420,26 @@
             border-radius: 8px;
             display: block;
         }
+        
+        /* Hide camera input on desktop, show on mobile */
+        #approvalImageCamera {
+            display: none;
+        }
+        
+        /* Camera button - hide on desktop */
+        label[for="approvalImageCamera"] {
+            display: none;
+        }
+        
+        @media (max-width: 767px) {
+            #approvalImageCamera {
+                display: block;
+            }
+            
+            label[for="approvalImageCamera"] {
+                display: flex !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -573,9 +593,12 @@
             </div>
             <div class="form-group">
                 <label>תמונת אישור:</label>
-                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <div style="display: flex; gap: 10px; align-items: center;">
                     <input type="file" id="approvalImage" accept="image/*" style="flex: 1;">
-                    <input type="file" id="approvalImageCamera" accept="image/*" capture="user" style="flex: 1;" title="צילום מצלמה">
+                    <label for="approvalImageCamera" style="display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; background: #667eea; color: white; border-radius: 8px; cursor: pointer; font-size: 24px; margin: 0; padding: 0;">
+                        📷
+                    </label>
+                    <input type="file" id="approvalImageCamera" accept="image/*" capture="user" style="display: none;">
                 </div>
                 <img id="imagePreview" class="image-preview" style="display:none;">
             </div>
