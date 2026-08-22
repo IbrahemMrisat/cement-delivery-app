@@ -481,10 +481,8 @@
             </div>
             
             <div class="view-section" id="deliveriesView">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h2 style="margin: 0;">משלוחים</h2>
-                    <button class="btn btn-primary" id="newDeliveryBtn" onclick="openNewDeliveryModal()" style="width: auto; padding: 10px 16px; font-size: 13px; margin: 0;">+ משלוח חדש</button>
-                </div>
+                <h2>משלוחים</h2>
+                <button class="btn btn-primary" id="newDeliveryBtn" onclick="openNewDeliveryModal()" style="margin-bottom: 20px; width: 100%; padding: 10px 16px; font-size: 13px;">+ משלוח חדש</button>
                 <div id="deliveriesContent"></div>
             </div>
             
@@ -575,7 +573,10 @@
             </div>
             <div class="form-group">
                 <label>תמונת אישור:</label>
-                <input type="file" id="approvalImage" accept="image/*">
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <input type="file" id="approvalImage" accept="image/*" style="flex: 1;">
+                    <input type="file" id="approvalImageCamera" accept="image/*" capture="user" style="flex: 1;" title="צילום מצלמה">
+                </div>
                 <img id="imagePreview" class="image-preview" style="display:none;">
             </div>
             <div class="form-group">
@@ -796,18 +797,37 @@
 
         function openCompleteModal(id) {
             currentDeliveryId = id;
+            // Reset form fields
+            document.getElementById('approvalId').value = '';
+            document.getElementById('actualWeight').value = '';
+            document.getElementById('approvalImage').value = '';
+            document.getElementById('approvalImageCamera').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('statusSelect').value = 'ממתין';
             openModal('completeDeliveryModal');
         }
 
         async function submitDelivery() {
             try {
                 let imageUrl = null;
-                const file = document.getElementById('approvalImage').files[0];
-                if (file) {
-                    const ref = storage.ref(`approvals/${currentDeliveryId}/${file.name}`);
-                    await ref.put(file);
-                    imageUrl = await ref.getDownloadURL();
+                // Check both file inputs - regular upload OR camera capture
+                let file = document.getElementById('approvalImage').files[0];
+                if (!file) {
+                    file = document.getElementById('approvalImageCamera').files[0];
                 }
+                
+                if (file) {
+                    try {
+                        const ref = storage.ref(`approvals/${currentDeliveryId}/${Date.now()}_${file.name}`);
+                        await ref.put(file);
+                        imageUrl = await ref.getDownloadURL();
+                    } catch (uploadError) {
+                        console.error('Image upload error:', uploadError);
+                        alert('שגיאה בהעלאת תמונה: ' + uploadError.message);
+                        return;
+                    }
+                }
+                
                 await db.collection('deliveries').doc(currentDeliveryId).update({
                     approvalId: document.getElementById('approvalId').value,
                     actualWeight: parseFloat(document.getElementById('actualWeight').value),
@@ -818,6 +838,10 @@
                 });
                 alert('משלוח עודכן');
                 closeModal('completeDeliveryModal');
+                // Clear file inputs
+                document.getElementById('approvalImage').value = '';
+                document.getElementById('approvalImageCamera').value = '';
+                document.getElementById('imagePreview').style.display = 'none';
                 loadDeliveries();
                 loadDashboard();
             } catch (error) { alert('שגיאה: ' + error.message); }
@@ -848,10 +872,11 @@
         }
 
         document.addEventListener('change', function(e) {
-            if (e.target.id === 'approvalImage' && e.target.files[0]) {
+            // Handle both file upload and camera inputs
+            if ((e.target.id === 'approvalImage' || e.target.id === 'approvalImageCamera') && e.target.files[0]) {
                 const reader = new FileReader();
-                reader.onload = e => {
-                    document.getElementById('imagePreview').src = e.target.result;
+                reader.onload = ev => {
+                    document.getElementById('imagePreview').src = ev.target.result;
                     document.getElementById('imagePreview').style.display = 'block';
                 };
                 reader.readAsDataURL(e.target.files[0]);
