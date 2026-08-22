@@ -303,6 +303,10 @@
             background: transparent;
         }
         
+        #inviteTab {
+            display: none;
+        }
+        
         .tab-icon {
             font-size: 18px;
         }
@@ -456,7 +460,7 @@
                 <span class="tab-icon">🚚</span>
                 <span>משלוחים</span>
             </button>
-            <button class="tab-btn" id="inviteTab" style="display: none;" onclick="switchView('invite')">
+            <button class="tab-btn" id="inviteTab" onclick="switchView('invite')">
                 <span class="tab-icon">📧</span>
                 <span>הזמנות</span>
             </button>
@@ -656,14 +660,27 @@
             avatar.textContent = initials;
             avatar.style.backgroundColor = color;
 
-            // Show invitations tab only for owner
-            if (currentUserData.role === 'owner') {
-                document.getElementById('inviteTab').style.display = 'flex';
+            console.log('User Role:', currentUserData.role);
+            console.log('inviteTab element:', document.getElementById('inviteTab'));
+            console.log('newDeliveryBtn element:', document.getElementById('newDeliveryBtn'));
+
+            // Show invitations tab ONLY for owner
+            const inviteTab = document.getElementById('inviteTab');
+            if (currentUserData.role === 'owner' && inviteTab) {
+                console.log('Showing inviteTab for owner');
+                inviteTab.style.removeProperty('display');
+                inviteTab.style.display = 'flex';
+            } else if (inviteTab) {
+                inviteTab.style.display = 'none';
             }
             
             // Show new delivery button for owner and admin_driver
-            if (currentUserData.role === 'owner' || currentUserData.role === 'admin_driver') {
-                document.getElementById('newDeliveryBtn').style.display = 'block';
+            const newDeliveryBtn = document.getElementById('newDeliveryBtn');
+            if ((currentUserData.role === 'owner' || currentUserData.role === 'admin_driver') && newDeliveryBtn) {
+                console.log('Showing newDeliveryBtn for ' + currentUserData.role);
+                newDeliveryBtn.style.display = 'block';
+            } else if (newDeliveryBtn) {
+                newDeliveryBtn.style.display = 'none';
             }
             
             switchView('dashboard');
@@ -807,8 +824,8 @@
                     email: document.getElementById('inviteEmail').value.trim(),
                     role, code, createdAt: new Date(), used: false
                 });
-                const roleLabel = role === 'driver' ? 'נהג' : 'חברת בטון';
-                document.getElementById('inviteMessage').innerHTML = `<div class="message success-msg"><strong>הזמנה!</strong><br/>קוד: <strong>${code}</strong><br/>תפקיד: ${roleLabel}</div>`;
+                const roleLabels = {driver: 'נהג', admin_driver: 'נהג מנהל', cement: 'חברת בטון'};
+                document.getElementById('inviteMessage').innerHTML = `<div class="message success-msg"><strong>הזמנה!</strong><br/>קוד: <strong>${code}</strong><br/>תפקיד: ${roleLabels[role]}</div>`;
                 document.getElementById('inviteEmail').value = '';
             } catch (error) { alert('שגיאה: ' + error.message); }
         }
