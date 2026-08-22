@@ -19,8 +19,9 @@
         
         html, body {
             width: 100%;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f5f5f5;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #f5f7ff 0%, #f0e6ff 100%);
+            color: #2d1b4e;
         }
         
         /* LOGIN */
@@ -30,31 +31,70 @@
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
             padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-container::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            top: -100px;
+            right: -100px;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .login-container::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            bottom: -50px;
+            left: -50px;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
         }
         
         .login-box {
             background: white;
-            border-radius: 16px;
-            padding: 30px 20px;
+            border-radius: 24px;
+            padding: 40px 30px;
             width: 100%;
             max-width: 400px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
         }
         
         .login-box h1 {
-            font-size: 28px;
-            color: #333;
-            margin-bottom: 10px;
+            font-size: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
             text-align: center;
+            font-weight: 700;
         }
         
         .login-box p {
             font-size: 14px;
-            color: #666;
+            color: #999;
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 32px;
+            font-weight: 500;
         }
         
         /* APP LAYOUT */
@@ -62,53 +102,408 @@
             display: none;
             flex-direction: column;
             height: 100vh;
-            background: #f5f5f5;
+            background: linear-gradient(135deg, #f5f7ff 0%, #f0e6ff 100%);
         }
         
         .app-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
             color: white;
-            padding: 15px 20px;
+            padding: 18px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.25);
+            backdrop-filter: blur(10px);
         }
         
         .app-header h1 {
-            font-size: 20px;
-            font-weight: 600;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
         }
         
         .header-right {
             display: flex;
-            gap: 12px;
+            gap: 16px;
             align-items: center;
         }
         
-
-        
         .user-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
-            background: rgba(255,255,255,0.3);
+            font-weight: 700;
+            background: rgba(255,255,255,0.25);
+            font-size: 16px;
+            border: 2px solid rgba(255,255,255,0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .user-avatar:hover {
+            background: rgba(255,255,255,0.35);
+            transform: scale(1.05);
+        }
+        
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+            overflow-x: auto;
+            padding: 0 12px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        
+        .tab-btn {
+            padding: 16px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
             font-size: 14px;
+            font-weight: 600;
+            color: #999;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tab-btn:hover {
+            color: #667eea;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-icon {
+            font-size: 18px;
+        }
+        
+        /* MAIN CONTENT */
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+        
+        .view-section {
+            display: none;
+        }
+        
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .view-section h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* FORM */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d1b4e;
+            margin-bottom: 8px;
+            text-transform: capitalize;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e8e0ff;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+            color: #2d1b4e;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        /* BUTTONS */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f8;
+            color: #667eea;
+            border: 2px solid #e8e0ff;
+        }
+        
+        .btn-secondary:hover {
+            background: #e8e0ff;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 16px;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(78, 205, 196, 0.4);
+        }
+        
+        /* CARDS */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 1px solid #f0e6ff;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d1b4e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .card-info {
+            margin-bottom: 16px;
+        }
+        
+        .card-info div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        
+        .badge-ממתין {
+            background: linear-gradient(135deg, #ffd89b 0%, #ff9f5a 100%);
+            color: #8b4513;
+        }
+        
+        .badge-הושלם {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            color: #0d5f4f;
+        }
+        
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(3px);
+        }
+        
+        .modal.active {
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .modal-footer {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 28px;
+        }
+        
+        /* FILTERS & SEARCH */
+        #searchInput, select {
+            background: white !important;
+            color: #2d1b4e !important;
+        }
+        
+        #searchInput::placeholder {
+            color: #999;
+        }
+        
+        /* IMAGE PREVIEW */
+        .image-preview {
+            width: 100%;
+            max-width: 300px;
+            margin-top: 12px;
+            border-radius: 12px;
+            display: block;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        /* MESSAGE */
+        .message {
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .error-msg {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+            color: white;
+        }
+        
+        .success-msg {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 14px 16px;
+            }
+            
+            .app-content {
+                padding: 16px;
+            }
+            
+            .modal-content {
+                padding: 24px;
+            }
+            
+            .view-section h2 {
+                font-size: 24px;
+                margin-bottom: 16px;
+            }
+            
+            .card {
+                padding: 16px;
+                margin-bottom: 16px;
+            }
+        }
+    </style>
         }
         
         .logout-btn {
-            background: rgba(255,255,255,0.2);
-            border: none;
+            padding: 10px 18px;
+            background: rgba(255, 107, 107, 0.2);
             color: white;
-            padding: 6px 12px;
-            border-radius: 6px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
             cursor: pointer;
-            font-size: 12px;
+            font-size: 13px;
             font-family: inherit;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 107, 107, 0.4);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-2px);
         }
         
         /* CONTENT */
@@ -469,7 +864,7 @@
             <h1>מנהל משלוחי בטון</h1>
             <div class="header-right">
                 <div class="user-avatar" id="userAvatar"></div>
-                <button class="logout-btn" onclick="logout()">התנתק</button>
+                <button class="logout-btn" onclick="logout()">🚪 התנתק</button>
             </div>
         </div>
         
@@ -501,18 +896,18 @@
             
             <div class="view-section" id="deliveriesView">
                 <h2>משלוחים</h2>
-                <button class="btn btn-primary" id="newDeliveryBtn" onclick="openNewDeliveryModal()" style="margin-bottom: 20px; width: 100%; padding: 10px 16px; font-size: 13px;">+ משלוח חדש</button>
+                <button class="btn btn-primary" id="newDeliveryBtn" onclick="openNewDeliveryModal()" style="margin-bottom: 24px; width: 100%; padding: 14px 20px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">➕ משלוח חדש</button>
                 
                 <!-- Search & Filters -->
-                <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
-                    <input type="text" id="searchInput" placeholder="חפש לפי שם, אישור או נהג..." style="flex: 1; min-width: 200px; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;">
-                    <select id="filterDriver" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;">
-                        <option value="">כל הנהגים</option>
+                <div style="display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; align-items: stretch;">
+                    <input type="text" id="searchInput" placeholder="🔍 חפש לפי שם, אישור או נהג..." style="flex: 1; min-width: 200px; padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; font-size: 14px; background: white; color: #2d1b4e; font-weight: 500; transition: all 0.3s ease;">
+                    <select id="filterDriver" style="padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; font-size: 14px; background: white; color: #2d1b4e; font-weight: 600; cursor: pointer; transition: all 0.3s ease; min-width: 160px;">
+                        <option value="">👥 כל הנהגים</option>
                     </select>
-                    <select id="filterStatus" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;">
-                        <option value="">כל הסטטוסים</option>
-                        <option value="ממתין">ממתין</option>
-                        <option value="הושלם">הושלם</option>
+                    <select id="filterStatus" style="padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; font-size: 14px; background: white; color: #2d1b4e; font-weight: 600; cursor: pointer; transition: all 0.3s ease; min-width: 160px;">
+                        <option value="">📊 כל הסטטוסים</option>
+                        <option value="ממתין">⏳ ממתין</option>
+                        <option value="הושלם">✅ הושלם</option>
                     </select>
                 </div>
                 
@@ -814,11 +1209,11 @@
                     <img src="${d.approvalImage}" style="width: 100%; max-width: 280px; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; cursor: pointer;" onclick="window.open('${d.approvalImage}', '_blank')">
                 </div>` : ''}
                 
-                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    ${(currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') && !d.completed ? `<button class="btn btn-primary" onclick="openCompleteModal('${d.id}')" style="flex: 0 0 auto;">השלם</button>` : ''}
-                    ${d.approvalImage ? `<a href="${d.approvalImage}" download="${d.approvalImage.split('/').pop()}" style="padding: 8px 12px; background: #667eea; color: white; border-radius: 6px; text-decoration: none; font-size: 13px; border: none; cursor: pointer; flex: 0 0 auto;">⬇️ הורד</a>` : ''}
-                    ${currentUserData.role === 'owner' && !d.completed ? `<button onclick="openEditDeliveryModal('${d.id}')" style="padding: 8px 12px; background: #4ecdc4; color: white; border-radius: 6px; font-size: 13px; border: none; cursor: pointer; flex: 0 0 auto;">✏️ ערוך</button>` : ''}
-                    ${currentUserData.role === 'owner' ? `<button onclick="deleteDelivery('${d.id}')" style="padding: 8px 12px; background: #ff6b6b; color: white; border-radius: 6px; font-size: 13px; border: none; cursor: pointer; flex: 0 0 auto;">🗑️ מחק</button>` : ''}
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px;">
+                    ${(currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') && !d.completed ? `<button class="btn btn-primary" onclick="openCompleteModal('${d.id}')" style="flex: 0 0 auto;">✅ השלם</button>` : ''}
+                    ${d.approvalImage ? `<a href="${d.approvalImage}" download="${d.approvalImage.split('/').pop()}" style="padding: 12px 18px; background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); color: white; border-radius: 12px; text-decoration: none; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(78, 205, 196, 0.3); transition: all 0.3s ease;">⬇️ הורד</a>` : ''}
+                    ${currentUserData.role === 'owner' && !d.completed ? `<button onclick="openEditDeliveryModal('${d.id}')" style="padding: 12px 18px; background: linear-gradient(135deg, #ffa726 0%, #fb8c00 100%); color: white; border-radius: 12px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; box-shadow: 0 4px 12px rgba(255, 167, 38, 0.3); transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;">✏️ ערוך</button>` : ''}
+                    ${currentUserData.role === 'owner' ? `<button onclick="deleteDelivery('${d.id}')" style="padding: 12px 18px; background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white; border-radius: 12px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3); transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;">🗑️ מחק</button>` : ''}
                 </div>
             </div>`).join('');
         }
