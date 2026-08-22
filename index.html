@@ -502,6 +502,23 @@
             <div class="view-section" id="deliveriesView">
                 <h2>משלוחים</h2>
                 <button class="btn btn-primary" id="newDeliveryBtn" onclick="openNewDeliveryModal()" style="margin-bottom: 20px; width: 100%; padding: 10px 16px; font-size: 13px;">+ משלוח חדש</button>
+                
+                <!-- Search & Filters -->
+                <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                    <input type="text" id="searchInput" placeholder="חפש לפי שם, אישור או נהג..." style="flex: 1; min-width: 200px; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;">
+                    <select id="filterDriver" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;">
+                        <option value="">כל הנהגים</option>
+                    </select>
+                    <select id="filterStatus" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;">
+                        <option value="">כל הסטטוסים</option>
+                        <option value="ממתין">ממתין</option>
+                        <option value="בדרך">בדרך</option>
+                        <option value="בתהליך">בתהליך</option>
+                        <option value="הושלם">הושלם</option>
+                        <option value="נדחה">נדחה</option>
+                    </select>
+                </div>
+                
                 <div id="deliveriesContent"></div>
             </div>
             
@@ -742,7 +759,31 @@
             else if (currentUserData.role === 'owner') query = query.where('ownerEmail', '==', currentUser.email);
             
             const snap = await query.get();
-            const deliveries = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            let deliveries = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            
+            // Populate driver filter dropdown
+            if (currentUserData.role === 'owner') {
+                const driverSelect = document.getElementById('filterDriver');
+                const uniqueDrivers = [...new Set(deliveries.map(d => d.driverName))];
+                driverSelect.innerHTML = '<option value="">כל הנהגים</option>' + 
+                    uniqueDrivers.map(name => `<option value="${name}">${name}</option>`).join('');
+            }
+            
+            // Apply search and filters
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            const filterDriver = document.getElementById('filterDriver').value;
+            const filterStatus = document.getElementById('filterStatus').value;
+            
+            deliveries = deliveries.filter(d => {
+                const matchSearch = !searchValue || 
+                    d.clientName.toLowerCase().includes(searchValue) ||
+                    d.driverName.toLowerCase().includes(searchValue) ||
+                    (d.approvalId && d.approvalId.toLowerCase().includes(searchValue));
+                const matchDriver = !filterDriver || d.driverName === filterDriver;
+                const matchStatus = !filterStatus || d.status === filterStatus;
+                return matchSearch && matchDriver && matchStatus;
+            });
+            
             if (!deliveries.length) { content.innerHTML = '<p>אין משלוחים</p>'; return; }
             
             content.innerHTML = deliveries.map(d => `<div class="card">
@@ -760,11 +801,20 @@
                     <img src="${d.approvalImage}" style="width: 100%; max-width: 280px; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; cursor: pointer;" onclick="window.open('${d.approvalImage}', '_blank')">
                 </div>` : ''}
                 
-                <div style="display: flex; gap: 8px; align-items: center;">
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                     ${(currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') && !d.completed ? `<button class="btn btn-primary" onclick="openCompleteModal('${d.id}')" style="flex: 0 0 auto;">השלם</button>` : ''}
                     ${d.approvalImage ? `<a href="${d.approvalImage}" download="${d.approvalImage.split('/').pop()}" style="padding: 8px 12px; background: #667eea; color: white; border-radius: 6px; text-decoration: none; font-size: 13px; border: none; cursor: pointer; flex: 0 0 auto;">⬇️ הורד</a>` : ''}
+                    ${currentUserData.role === 'owner' ? `<button onclick="deleteDelivery('${d.id}')" style="padding: 8px 12px; background: #ff6b6b; color: white; border-radius: 6px; font-size: 13px; border: none; cursor: pointer; flex: 0 0 auto;">🗑️ מחק</button>` : ''}
                 </div>
             </div>`).join('');
+        }
+
+        async function deleteDelivery(id) {
+            if (!confirm('האם אתה בטוח שברצונך למחוק משלוח זה?')) return;
+            try {
+                await db.collection('deliveries').doc(id).delete();
+                loadDeliveries();
+            } catch (error) { alert('שגיאה: ' + error.message); }
         }
 
         function switchView(viewName) {
@@ -772,7 +822,18 @@
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(viewName + 'View').classList.add('active');
             document.getElementById(viewName + 'Tab').classList.add('active');
-            if (viewName === 'deliveries') loadDeliveries();
+            if (viewName === 'deliveries') {
+                loadDeliveries();
+                // Show/hide filters based on role
+                const filterDiv = document.querySelector('[style*="display: flex; gap: 10px;"]');
+                if (filterDiv) {
+                    filterDiv.style.display = (currentUserData.role === 'owner') ? 'flex' : 'none';
+                }
+                // Add search and filter event listeners
+                document.getElementById('searchInput').addEventListener('input', loadDeliveries);
+                document.getElementById('filterDriver').addEventListener('change', loadDeliveries);
+                document.getElementById('filterStatus').addEventListener('change', loadDeliveries);
+            }
             else if (viewName === 'dashboard') loadDashboard();
             else if (viewName === 'settings') loadSettings();
         }
