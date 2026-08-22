@@ -1251,25 +1251,25 @@
             }
             
             if (newPass.length < 8) {
-                showNotification('showNotification('הסיסמה החדשה חייבת להיות לפחות 8 תווים', 'error');
+                showNotification('הסיסמה החדשה חייבת להיות לפחות 8 תווים', 'error');
                 return;
             }
             
             if (newPass !== confirm) {
-                showNotification('הסיסמאות אינן תואמות');
+                showNotification('הסיסמאות אינן תואמות', 'error');
                 return;
             }
             
             try {
                 const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
-                if (invitationDoc.empty) return showNotification('חשבון לא נמצא');
+                if (invitationDoc.empty) return showNotification('חשבון לא נמצא', 'error');
                 
                 const inviteId = invitationDoc.docs[0].id;
                 const stored = invitationDoc.docs[0].data().password;
                 const currentHash = await hashPassword(current);
                 
                 if (stored !== currentHash) {
-                    showNotification('הסיסמה הנוכחית אינה נכונה');
+                    showNotification('הסיסמה הנוכחית אינה נכונה', 'error');
                     return;
                 }
                 
@@ -1294,18 +1294,18 @@
             }
             
             if (newPass.length < 8) {
-                showNotification('showNotification('הסיסמה החדשה חייבת להיות לפחות 8 תווים', 'error');
+                showNotification('הסיסמה החדשה חייבת להיות לפחות 8 תווים', 'error');
                 return;
             }
             
             if (newPass !== confirm) {
-                showNotification('הסיסמאות אינן תואמות');
+                showNotification('הסיסמאות אינן תואמות', 'error');
                 return;
             }
             
             try {
                 const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
-                if (invitationDoc.empty) return showNotification('חשבון לא נמצא');
+                if (invitationDoc.empty) return showNotification('חשבון לא נמצא', 'error');
                 
                 const inviteId = invitationDoc.docs[0].id;
                 const newHash = await hashPassword(newPass);
@@ -1329,18 +1329,18 @@
             }
             
             if (password.length < 8) {
-                showNotification('showNotification('הסיסמה חייבת להיות לפחות 8 תווים', 'error');
+                showNotification('הסיסמה חייבת להיות לפחות 8 תווים', 'error');
                 return;
             }
             
             if (password !== confirm) {
-                showNotification('הסיסמאות אינן תואמות');
+                showNotification('הסיסמאות אינן תואמות', 'error');
                 return;
             }
             
             try {
                 const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
-                if (invitationDoc.empty) return showNotification('חשבון לא נמצא');
+                if (invitationDoc.empty) return showNotification('חשבון לא נמצא', 'error');
                 
                 const inviteId = invitationDoc.docs[0].id;
                 const passwordHash = await hashPassword(password);
