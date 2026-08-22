@@ -304,7 +304,11 @@
         }
         
         #inviteTab {
-            display: none;
+            display: none !important;
+        }
+        
+        #newDeliveryBtn {
+            display: none !important;
         }
         
         .tab-icon {
@@ -479,7 +483,7 @@
             <div class="view-section" id="deliveriesView">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <h2 style="margin: 0;">משלוחים</h2>
-                    <button class="btn btn-primary" id="newDeliveryBtn" style="display: none; width: auto; padding: 10px 16px; font-size: 13px; margin: 0;" onclick="openNewDeliveryModal()">+ משלוח חדש</button>
+                    <button class="btn btn-primary" id="newDeliveryBtn" onclick="openNewDeliveryModal()" style="width: auto; padding: 10px 16px; font-size: 13px; margin: 0;">+ משלוח חדש</button>
                 </div>
                 <div id="deliveriesContent"></div>
             </div>
@@ -660,29 +664,33 @@
             avatar.textContent = initials;
             avatar.style.backgroundColor = color;
 
-            console.log('User Role:', currentUserData.role);
-            console.log('inviteTab element:', document.getElementById('inviteTab'));
-            console.log('newDeliveryBtn element:', document.getElementById('newDeliveryBtn'));
+            console.log('=== USER LOGGED IN ===');
+            console.log('Role:', currentUserData.role);
+            console.log('Email:', currentUser.email);
 
-            // Show invitations tab ONLY for owner
+            // Handle invitations tab - ONLY show for owner
             const inviteTab = document.getElementById('inviteTab');
-            if (currentUserData.role === 'owner' && inviteTab) {
-                console.log('Showing inviteTab for owner');
-                inviteTab.style.removeProperty('display');
-                inviteTab.style.display = 'flex';
-            } else if (inviteTab) {
-                inviteTab.style.display = 'none';
+            if (inviteTab) {
+                if (currentUserData.role === 'owner') {
+                    inviteTab.style.cssText = 'display: flex !important;';
+                    console.log('✓ Showing inviteTab for owner');
+                } else {
+                    inviteTab.style.cssText = 'display: none !important;';
+                }
             }
             
-            // Show new delivery button for owner and admin_driver
+            // Handle new delivery button - show for owner and admin_driver
             const newDeliveryBtn = document.getElementById('newDeliveryBtn');
-            if ((currentUserData.role === 'owner' || currentUserData.role === 'admin_driver') && newDeliveryBtn) {
-                console.log('Showing newDeliveryBtn for ' + currentUserData.role);
-                newDeliveryBtn.style.display = 'block';
-            } else if (newDeliveryBtn) {
-                newDeliveryBtn.style.display = 'none';
+            if (newDeliveryBtn) {
+                if (currentUserData.role === 'owner' || currentUserData.role === 'admin_driver') {
+                    newDeliveryBtn.style.cssText = 'display: block !important;';
+                    console.log('✓ Showing newDeliveryBtn for ' + currentUserData.role);
+                } else {
+                    newDeliveryBtn.style.cssText = 'display: none !important;';
+                }
             }
             
+            console.log('=== APP LOADED ===');
             switchView('dashboard');
         }
 
