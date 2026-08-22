@@ -623,7 +623,6 @@
             apiKey: "AIzaSyBL87Jzod19uVYq89d7YQ8pYIfEvPvNifM",
             authDomain: "truckdeliverymanagemen.firebaseapp.com",
             projectId: "truckdeliverymanagemen",
-            storageBucket: "truckdeliverymanagemen.firebasestorage.app",
             messagingSenderId: "1013982962311",
             appId: "1:1013982962311:web:1ea59e64cdf15f3c390e22"
         };
@@ -794,7 +793,6 @@
             localStorage.setItem('currentUser', JSON.stringify(currentUser));
             document.getElementById('userAvatar').textContent = name[0].toUpperCase();
             loadSettings();
-            alert('פרופיל עודכן');
         }
 
         function openNewDeliveryModal() {
@@ -816,7 +814,6 @@
                     createdAt: new Date(),
                     ownerEmail: currentUser.email
                 });
-                alert('משלוח נוצר');
                 closeModal('newDeliveryModal');
                 loadDeliveries();
             } catch (error) { alert('שגיאה: ' + error.message); }
@@ -900,7 +897,6 @@
                     completed: true,
                     completedAt: new Date()
                 });
-                alert('משלוח עודכן בהצלחה');
                 closeModal('completeDeliveryModal');
                 // Clear file inputs
                 document.getElementById('approvalImage').value = '';
