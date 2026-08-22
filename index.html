@@ -936,16 +936,29 @@
             <div class="view-section" id="settingsView">
                 <h2>הגדרות</h2>
                 <div class="card">
-                    <h3 style="margin-bottom: 15px; font-size: 16px;">ערוך פרופיל</h3>
+                    <h3 style="margin-bottom: 15px; font-size: 16px;">✏️ ערוך פרופיל</h3>
                     <div class="form-group">
                         <label>שם:</label>
                         <input type="text" id="editName" placeholder="שם שלך">
                     </div>
-                    <button class="btn btn-primary" onclick="updateProfile()">שמור שינויים</button>
+                    <button class="btn btn-primary" onclick="updateProfile()">💾 שמור שינויים</button>
                 </div>
                 
+                <div class="card">
+                    <h3 style="margin-bottom: 15px; font-size: 16px;">🔐 ניהול סיסמה</h3>
+                    <button class="btn btn-primary" onclick="openChangePasswordModal()" style="width: 100%; margin-bottom: 12px;">🔑 שנה סיסמה</button>
+                    <button class="btn btn-secondary" onclick="openResetPasswordModal()" style="width: 100%;">🔄 אפס סיסמה</button>
+                </div>
+                
+                ${currentUserData.role === 'owner' ? `
+                <div class="card">
+                    <h3 style="margin-bottom: 15px; font-size: 16px;">👥 ניהול נהגים</h3>
+                    <button class="btn btn-primary" onclick="openDeactivateDriverModal()" style="width: 100%;">⚙️ הפעל/השבת נהגים</button>
+                </div>
+                ` : ''}
+                
                 <div class="card" style="margin-top: 20px;">
-                    <h3 style="margin-bottom: 15px; font-size: 16px;">מידע חשבון</h3>
+                    <h3 style="margin-bottom: 15px; font-size: 16px;">ℹ️ מידע חשבון</h3>
                     <div class="card-info">
                         <div><strong>שם:</strong> <span id="settingsName"></span></div>
                         <div><strong>אימייל:</strong> <span id="settingsEmail"></span></div>
@@ -1040,6 +1053,76 @@
             <button class="btn btn-secondary" style="margin-top: 10px;" onclick="closeModal('completeDeliveryModal')">ביטול</button>
         </div>
     </div>
+    
+    <!-- PASSWORD MODALS -->
+    <div class="modal" id="firstLoginPasswordModal">
+        <div class="modal-content">
+            <div class="modal-header">🔐 קביעת סיסמה בפעם הראשונה</div>
+            <p style="color: #666; margin-bottom: 20px; font-size: 14px;">יש להגדיר סיסמה חזקה לחשבון שלך</p>
+            <div class="form-group">
+                <label>סיסמה חדשה:</label>
+                <input type="password" id="firstLoginPassword" placeholder="לפחות 8 תווים">
+            </div>
+            <div class="form-group">
+                <label>אשר סיסמה:</label>
+                <input type="password" id="firstLoginPasswordConfirm" placeholder="חזור על הסיסמה">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success" style="grid-column: 1/3;" onclick="setFirstLoginPassword()">✅ הגדר סיסמה</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="changePasswordModal">
+        <div class="modal-content">
+            <div class="modal-header">🔑 שנה סיסמה</div>
+            <div class="form-group">
+                <label>סיסמה נוכחית:</label>
+                <input type="password" id="currentPassword" placeholder="הסיסמה הנוכחית שלך">
+            </div>
+            <div class="form-group">
+                <label>סיסמה חדשה:</label>
+                <input type="password" id="newPassword" placeholder="לפחות 8 תווים">
+            </div>
+            <div class="form-group">
+                <label>אשר סיסמה חדשה:</label>
+                <input type="password" id="newPasswordConfirm" placeholder="חזור על הסיסמה החדשה">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="changePassword()">💾 שנה סיסמה</button>
+                <button class="btn btn-secondary" onclick="closeModal('changePasswordModal')">ביטול</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="resetPasswordModal">
+        <div class="modal-content">
+            <div class="modal-header">🔄 אפס סיסמה</div>
+            <p style="color: #666; margin-bottom: 20px; font-size: 14px;">הזן סיסמה חדשה לחשבון שלך</p>
+            <div class="form-group">
+                <label>סיסמה חדשה:</label>
+                <input type="password" id="resetPassword" placeholder="לפחות 8 תווים">
+            </div>
+            <div class="form-group">
+                <label>אשר סיסמה:</label>
+                <input type="password" id="resetPasswordConfirm" placeholder="חזור על הסיסמה">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="resetPassword()">✅ אפס סיסמה</button>
+                <button class="btn btn-secondary" onclick="closeModal('resetPasswordModal')">ביטול</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="deactivateDriverModal">
+        <div class="modal-content">
+            <div class="modal-header">👥 ניהול נהגים</div>
+            <div id="driversListContent" style="max-height: 400px; overflow-y: auto;"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" style="grid-column: 1/3;" onclick="closeModal('deactivateDriverModal')">סגור</button>
+            </div>
+        </div>
+    </div>
 
     <script>
         const firebaseConfig = {
@@ -1054,6 +1137,181 @@
         const db = firebase.firestore();
 
         let currentUser = null, currentUserData = null, currentDeliveryId = null, drivers = [];
+        
+        // Simple password hash function (not cryptographically secure for production)
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        
+        function openChangePasswordModal() {
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('newPasswordConfirm').value = '';
+            openModal('changePasswordModal');
+        }
+        
+        function openResetPasswordModal() {
+            document.getElementById('resetPassword').value = '';
+            document.getElementById('resetPasswordConfirm').value = '';
+            openModal('resetPasswordModal');
+        }
+        
+        async function changePassword() {
+            const current = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('newPasswordConfirm').value;
+            
+            if (!current || !newPass || !confirm) {
+                alert('אנא מלא את כל השדות');
+                return;
+            }
+            
+            if (newPass.length < 8) {
+                alert('הסיסמה החדשה חייבת להיות לפחות 8 תווים');
+                return;
+            }
+            
+            if (newPass !== confirm) {
+                alert('הסיסמאות אינן תואמות');
+                return;
+            }
+            
+            try {
+                const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
+                if (invitationDoc.empty) return alert('חשבון לא נמצא');
+                
+                const inviteId = invitationDoc.docs[0].id;
+                const stored = invitationDoc.docs[0].data().password;
+                const currentHash = await hashPassword(current);
+                
+                if (stored !== currentHash) {
+                    alert('הסיסמה הנוכחית אינה נכונה');
+                    return;
+                }
+                
+                const newHash = await hashPassword(newPass);
+                await db.collection('invitations').doc(inviteId).update({
+                    password: newHash,
+                    needsPasswordChange: false
+                });
+                
+                closeModal('changePasswordModal');
+                alert('הסיסמה שונתה בהצלחה');
+            } catch (error) { alert('שגיאה: ' + error.message); }
+        }
+        
+        async function resetPassword() {
+            const newPass = document.getElementById('resetPassword').value;
+            const confirm = document.getElementById('resetPasswordConfirm').value;
+            
+            if (!newPass || !confirm) {
+                alert('אנא מלא את כל השדות');
+                return;
+            }
+            
+            if (newPass.length < 8) {
+                alert('הסיסמה החדשה חייבת להיות לפחות 8 תווים');
+                return;
+            }
+            
+            if (newPass !== confirm) {
+                alert('הסיסמאות אינן תואמות');
+                return;
+            }
+            
+            try {
+                const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
+                if (invitationDoc.empty) return alert('חשבון לא נמצא');
+                
+                const inviteId = invitationDoc.docs[0].id;
+                const newHash = await hashPassword(newPass);
+                await db.collection('invitations').doc(inviteId).update({
+                    password: newHash,
+                    needsPasswordChange: false
+                });
+                
+                closeModal('resetPasswordModal');
+                alert('הסיסמה אופסה בהצלחה');
+            } catch (error) { alert('שגיאה: ' + error.message); }
+        }
+        
+        async function setFirstLoginPassword() {
+            const password = document.getElementById('firstLoginPassword').value;
+            const confirm = document.getElementById('firstLoginPasswordConfirm').value;
+            
+            if (!password || !confirm) {
+                alert('אנא מלא את כל השדות');
+                return;
+            }
+            
+            if (password.length < 8) {
+                alert('הסיסמה חייבת להיות לפחות 8 תווים');
+                return;
+            }
+            
+            if (password !== confirm) {
+                alert('הסיסמאות אינן תואמות');
+                return;
+            }
+            
+            try {
+                const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
+                if (invitationDoc.empty) return alert('חשבון לא נמצא');
+                
+                const inviteId = invitationDoc.docs[0].id;
+                const passwordHash = await hashPassword(password);
+                await db.collection('invitations').doc(inviteId).update({
+                    password: passwordHash,
+                    needsPasswordChange: false
+                });
+                
+                closeModal('firstLoginPasswordModal');
+                loadDashboard();
+            } catch (error) { alert('שגיאה: ' + error.message); }
+        }
+        
+        function openDeactivateDriverModal() {
+            loadDriversList();
+            openModal('deactivateDriverModal');
+        }
+        
+        async function loadDriversList() {
+            try {
+                const snap = await db.collection('invitations').where('role', 'in', ['driver', 'admin_driver']).get();
+                let html = '';
+                
+                for (const doc of snap.docs) {
+                    const data = doc.data();
+                    const isActive = data.active !== false;
+                    html += `<div class="card" style="margin-bottom: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${data.email}</div>
+                                <div style="font-size: 12px; color: #999;">תפקיד: ${data.role === 'driver' ? 'נהג' : 'נהג מנהל'}</div>
+                            </div>
+                            <button onclick="toggleDriverStatus('${doc.id}', ${isActive})" style="padding: 8px 12px; background: ${isActive ? '#ff6b6b' : '#4ecdc4'}; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 12px;">
+                                ${isActive ? '🚫 השבת' : '✅ הפעל'}
+                            </button>
+                        </div>
+                    </div>`;
+                }
+                
+                document.getElementById('driversListContent').innerHTML = html || '<p>אין נהגים</p>';
+            } catch (error) { alert('שגיאה: ' + error.message); }
+        }
+        
+        async function toggleDriverStatus(inviteId, isCurrentlyActive) {
+            try {
+                await db.collection('invitations').doc(inviteId).update({
+                    active: !isCurrentlyActive
+                });
+                loadDriversList();
+            } catch (error) { alert('שגיאה: ' + error.message); }
+        }
 
         function generateInvitationCode() {
             return Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -1075,16 +1333,31 @@
                     msg.innerHTML = '<div class="message error-msg">אימייל או קוד לא נכונים</div>';
                     return;
                 }
+                
+                const inviteData = snap.docs[0].data();
+                
+                // Check if account is active
+                if (inviteData.active === false) {
+                    msg.innerHTML = '<div class="message error-msg">החשבון שלך השבת. פנה לבעלים</div>';
+                    return;
+                }
 
                 const userData = {
-                    email, role: snap.docs[0].data().role, name: email.split('@')[0],
-                    createdAt: new Date().toISOString(), uid: Math.random().toString(36).substring(2, 11)
+                    email, role: inviteData.role, name: email.split('@')[0],
+                    createdAt: new Date().toISOString(), uid: Math.random().toString(36).substring(2, 11),
+                    needsPasswordChange: inviteData.needsPasswordChange || !inviteData.password
                 };
                 localStorage.setItem('currentUser', JSON.stringify(userData));
                 currentUser = userData;
                 currentUserData = userData;
                 await loadUserData();
-                showApp();
+                
+                // If first login, force password change
+                if (userData.needsPasswordChange) {
+                    openModal('firstLoginPasswordModal');
+                } else {
+                    showApp();
+                }
             } catch (error) {
                 msg.innerHTML = '<div class="message error-msg">שגיאה: ' + error.message + '</div>';
             }
@@ -1092,7 +1365,7 @@
 
         async function loadUserData() {
             if (currentUserData.role === 'owner' || currentUserData.role === 'admin_driver') {
-                const snap = await db.collection('invitations').where('role', 'in', ['driver', 'admin_driver']).get();
+                const snap = await db.collection('invitations').where('role', 'in', ['driver', 'admin_driver']).where('active', '!=', false).get();
                 drivers = snap.docs.map(doc => ({ email: doc.data().email, name: doc.data().email.split('@')[0] }));
             }
         }
@@ -1208,9 +1481,9 @@
                 </div>` : ''}
                 
                 <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px;">
-                    ${(currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') && !d.completed ? `<button class="btn btn-primary" onclick="openCompleteModal('${d.id}')" style="flex: 0 0 auto;">✅ השלם</button>` : ''}
+                    ${((currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') || (currentUserData.role === 'owner' && d.driverEmail === currentUser.email)) && !d.completed ? `<button class="btn btn-primary" onclick="openCompleteModal('${d.id}')" style="flex: 0 0 auto;">✅ השלם</button>` : ''}
                     ${d.approvalImage ? `<a href="${d.approvalImage}" download="${d.approvalImage.split('/').pop()}" style="padding: 12px 18px; background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); color: white; border-radius: 12px; text-decoration: none; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(78, 205, 196, 0.3); transition: all 0.3s ease;">⬇️ הורד</a>` : ''}
-                    ${currentUserData.role === 'owner' && !d.completed ? `<button onclick="openEditDeliveryModal('${d.id}')" style="padding: 12px 18px; background: linear-gradient(135deg, #ffa726 0%, #fb8c00 100%); color: white; border-radius: 12px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; box-shadow: 0 4px 12px rgba(255, 167, 38, 0.3); transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;">✏️ ערוך</button>` : ''}
+                    ${currentUserData.role === 'owner' && !d.completed && d.driverEmail !== currentUser.email ? `<button onclick="openEditDeliveryModal('${d.id}')" style="padding: 12px 18px; background: linear-gradient(135deg, #ffa726 0%, #fb8c00 100%); color: white; border-radius: 12px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; box-shadow: 0 4px 12px rgba(255, 167, 38, 0.3); transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;">✏️ ערוך</button>` : ''}
                     ${currentUserData.role === 'owner' ? `<button onclick="deleteDelivery('${d.id}')" style="padding: 12px 18px; background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white; border-radius: 12px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3); transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;">🗑️ מחק</button>` : ''}
                 </div>
             </div>`).join('');
