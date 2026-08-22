@@ -1295,10 +1295,19 @@
                 const newDriverEmail = document.getElementById('editDriverSelect').value;
                 const oldDriverEmail = (await db.collection('deliveries').doc(currentDeliveryId).get()).data().driverEmail;
                 
+                // Get driver name (handle owner or regular driver)
+                let driverName;
+                if (newDriverEmail === currentUser.email) {
+                    driverName = currentUser.name;
+                } else {
+                    const driver = drivers.find(d => d.email === newDriverEmail);
+                    driverName = driver?.name || 'Unknown';
+                }
+                
                 // Update delivery
                 await db.collection('deliveries').doc(currentDeliveryId).update({
                     driverEmail: newDriverEmail,
-                    driverName: drivers.find(d => d.email === newDriverEmail)?.name || currentUser.name,
+                    driverName: driverName,
                     clientName: document.getElementById('editClientName').value,
                     locationAddress: document.getElementById('editDeliveryAddress').value,
                     assignedWeight: parseFloat(document.getElementById('editAssignedWeight').value)
@@ -1312,10 +1321,21 @@
 
         async function createDelivery() {
             try {
-                const driver = drivers.find(d => d.email === document.getElementById('driverSelect').value);
+                const selectedEmail = document.getElementById('driverSelect').value;
+                let driverName;
+                
+                // Check if owner is selected
+                if (selectedEmail === currentUser.email) {
+                    driverName = currentUser.name;
+                } else {
+                    // Find driver in array
+                    const driver = drivers.find(d => d.email === selectedEmail);
+                    driverName = driver.name;
+                }
+                
                 await db.collection('deliveries').add({
-                    driverEmail: document.getElementById('driverSelect').value,
-                    driverName: driver.name,
+                    driverEmail: selectedEmail,
+                    driverName: driverName,
                     clientName: document.getElementById('clientName').value,
                     locationAddress: document.getElementById('deliveryAddress').value,
                     assignedWeight: parseFloat(document.getElementById('assignedWeight').value),
