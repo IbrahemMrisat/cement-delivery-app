@@ -1365,8 +1365,12 @@
 
         async function loadUserData() {
             if (currentUserData.role === 'owner' || currentUserData.role === 'admin_driver') {
-                const snap = await db.collection('invitations').where('role', 'in', ['driver', 'admin_driver']).where('active', '!=', false).get();
-                drivers = snap.docs.map(doc => ({ email: doc.data().email, name: doc.data().email.split('@')[0] }));
+                // Query without composite index - get all drivers/admin_drivers first
+                const snap = await db.collection('invitations').where('role', 'in', ['driver', 'admin_driver']).get();
+                // Filter active ones in JavaScript to avoid composite index requirement
+                drivers = snap.docs
+                    .filter(doc => doc.data().active !== false)
+                    .map(doc => ({ email: doc.data().email, name: doc.data().email.split('@')[0] }));
             }
         }
 
