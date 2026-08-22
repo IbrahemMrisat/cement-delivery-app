@@ -839,10 +839,10 @@
                 
                 if (file) {
                     try {
-                        console.log('Requesting pre-signed URL from Worker...');
+                        console.log('Requesting pre-signed URL from Lambda...');
                         
-                        // Step 1: Get pre-signed URL from Worker
-                        const presignResponse = await fetch('https://cement-s3-uploader.imrisat.workers.dev/', {
+                        // Step 1: Get pre-signed URL from Lambda API Gateway
+                        const presignResponse = await fetch('https://wtf0h3167a.execute-api.eu-west-1.amazonaws.com/cement-s3-api-prod/presigner', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
