@@ -857,9 +857,17 @@
                         
                         const responseData = await presignResponse.json();
                         console.log('Lambda response:', responseData);
-                        console.log('uploadUrl:', responseData.uploadUrl);
-                        console.log('fileKey:', responseData.fileKey);
-                        const { uploadUrl, fileKey } = responseData;
+                        
+                        // Lambda wraps the response in a body string, so parse it
+                        const bodyData = typeof responseData.body === 'string' 
+                            ? JSON.parse(responseData.body) 
+                            : responseData.body;
+                        
+                        console.log('Body data:', bodyData);
+                        const uploadUrl = bodyData.uploadUrl;
+                        const fileKey = bodyData.fileKey;
+                        console.log('uploadUrl:', uploadUrl);
+                        console.log('fileKey:', fileKey);
                         console.log('Got pre-signed URL, uploading to S3...');
                         
                         // Step 2: Upload file to S3 using pre-signed URL
