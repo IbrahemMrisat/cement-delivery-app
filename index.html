@@ -393,6 +393,19 @@
             to { opacity: 1; transform: scale(1); }
         }
         
+        /* Prevent closing first login password modal by clicking outside */
+        #firstLoginPasswordModal {
+            pointer-events: none;
+        }
+        
+        #firstLoginPasswordModal.active {
+            pointer-events: auto;
+        }
+        
+        #firstLoginPasswordModal .modal-content {
+            pointer-events: auto;
+        }
+        
         .modal-content {
             background: white;
             border-radius: 24px;
@@ -950,12 +963,7 @@
                     <button class="btn btn-secondary" onclick="openResetPasswordModal()" style="width: 100%;">🔄 אפס סיסמה</button>
                 </div>
                 
-                ${currentUserData.role === 'owner' ? `
-                <div class="card">
-                    <h3 style="margin-bottom: 15px; font-size: 16px;">👥 ניהול נהגים</h3>
-                    <button class="btn btn-primary" onclick="openDeactivateDriverModal()" style="width: 100%;">⚙️ הפעל/השבת נהגים</button>
-                </div>
-                ` : ''}
+                <div id="ownerManagementSection"></div>
                 
                 <div class="card" style="margin-top: 20px;">
                     <h3 style="margin-bottom: 15px; font-size: 16px;">ℹ️ מידע חשבון</h3>
@@ -1055,10 +1063,11 @@
     </div>
     
     <!-- PASSWORD MODALS -->
-    <div class="modal" id="firstLoginPasswordModal">
-        <div class="modal-content">
+    <div class="modal" id="firstLoginPasswordModal" style="pointer-events: auto;">
+        <div class="modal-content" style="pointer-events: auto;">
             <div class="modal-header">🔐 קביעת סיסמה בפעם הראשונה</div>
-            <p style="color: #666; margin-bottom: 20px; font-size: 14px;">יש להגדיר סיסמה חזקה לחשבון שלך</p>
+            <p style="color: #ff6b6b; margin-bottom: 20px; font-size: 14px; font-weight: 600;">⚠️ חובה להגדיר סיסמה לפני המשך</p>
+            <p style="color: #666; margin-bottom: 20px; font-size: 13px;">יש להגדיר סיסמה חזקה (לפחות 8 תווים) לחשבון שלך</p>
             <div class="form-group">
                 <label>סיסמה חדשה:</label>
                 <input type="password" id="firstLoginPassword" placeholder="לפחות 8 תווים">
@@ -1269,8 +1278,10 @@
                     needsPasswordChange: false
                 });
                 
-                closeModal('firstLoginPasswordModal');
-                loadDashboard();
+                // Close modal and show dashboard
+                document.getElementById('firstLoginPasswordModal').style.display = 'none';
+                switchView('dashboard');
+                alert('✅ סיסמה הוגדרה בהצלחה! ברוך הבא לאפליקציה');
             } catch (error) { alert('שגיאה: ' + error.message); }
         }
         
@@ -1352,11 +1363,12 @@
                 currentUserData = userData;
                 await loadUserData();
                 
-                // If first login, force password change
+                // Show app first (required for everything to work)
+                showApp();
+                
+                // If first login, force password change modal on top
                 if (userData.needsPasswordChange) {
-                    openModal('firstLoginPasswordModal');
-                } else {
-                    showApp();
+                    document.getElementById('firstLoginPasswordModal').style.display = 'flex';
                 }
             } catch (error) {
                 msg.innerHTML = '<div class="message error-msg">שגיאה: ' + error.message + '</div>';
@@ -1529,15 +1541,47 @@
             const roleLabels = {owner:'בעלים', driver:'נהג', admin_driver:'נהג מנהל', cement:'חברת בטון'};
             document.getElementById('settingsRole').textContent = roleLabels[currentUserData.role];
             document.getElementById('settingsJoinDate').textContent = new Date(currentUserData.createdAt).toLocaleDateString('he-IL');
+            
+            // Show owner management section only for owners
+            const ownerSection = document.getElementById('ownerManagementSection');
+            if (currentUserData.role === 'owner') {
+                ownerSection.innerHTML = `
+                <div class="card">
+                    <h3 style="margin-bottom: 15px; font-size: 16px;">👥 ניהול נהגים</h3>
+                    <button class="btn btn-primary" onclick="openDeactivateDriverModal()" style="width: 100%;">⚙️ הפעל/השבת נהגים</button>
+                </div>`;
+            } else {
+                ownerSection.innerHTML = '';
+            }
         }
 
         async function updateProfile() {
             const name = document.getElementById('editName').value.trim();
             if (!name) { alert('אנא הזן שם'); return; }
-            currentUser.name = name;
-            localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            document.getElementById('userAvatar').textContent = name[0].toUpperCase();
-            loadSettings();
+            
+            try {
+                // Update localStorage
+                currentUser.name = name;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // Update Firestore in invitations collection
+                const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
+                if (!invitationDoc.empty) {
+                    const inviteId = invitationDoc.docs[0].id;
+                    await db.collection('invitations').doc(inviteId).update({
+                        name: name
+                    });
+                }
+                
+                // Update UI
+                document.getElementById('userAvatar').textContent = name[0].toUpperCase();
+                loadSettings();
+                
+                // Show success message
+                alert('✅ השם שונה בהצלחה');
+            } catch (error) { 
+                alert('שגיאה בשמירת השם: ' + error.message); 
+            }
         }
 
         function openNewDeliveryModal() {
