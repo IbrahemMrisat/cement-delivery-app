@@ -757,7 +757,7 @@
                 <div class="card-title">${d.clientName}<span class="badge badge-${d.status.replace(' ', '-')}">${d.status}</span></div>
                 <div class="card-info"><div>👤 ${d.driverName}</div><div>📍 ${d.locationAddress}</div><div>⚖️ ${d.assignedWeight} טון</div>
                 ${d.actualWeight ? `<div>בפועל: ${d.actualWeight} טון</div>` : ''} ${d.approvalId ? `<div>אישור: ${d.approvalId}</div>` : ''}
-                ${d.approvalImage ? `<div style="margin-top: 10px;"><img src="${d.approvalImage}" style="width: 100%; max-width: 200px; border-radius: 6px; margin-bottom: 8px;"><a href="${d.approvalImage}" download style="display: inline-block; padding: 6px 12px; background: #667eea; color: white; border-radius: 6px; text-decoration: none; font-size: 12px;">⬇️ הורד</a></div>` : ''}</div>
+                ${d.approvalImage ? `<div style="margin-top: 10px;"><img src="${d.approvalImage}" style="width: 100%; max-width: 200px; border-radius: 6px; margin-bottom: 8px; cursor: pointer;" onclick="window.open('${d.approvalImage}', '_blank')"><a href="${d.approvalImage}" download="${d.approvalImage.split('/').pop()}" style="display: inline-block; padding: 8px 14px; background: #667eea; color: white; border-radius: 6px; text-decoration: none; font-size: 12px; border: none; cursor: pointer;">⬇️ הורד</a></div>` : ''}</div>
                 ${(currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') && !d.completed ? `<button class="btn btn-primary" style="margin-top: 10px;" onclick="openCompleteModal('${d.id}')">השלם</button>` : ''}
             </div>`).join('');
         }
