@@ -841,12 +841,30 @@
                 
                 if (file) {
                     try {
-                        const ref = storage.ref(`approvals/${currentDeliveryId}/${Date.now()}_${file.name}`);
-                        await ref.put(file);
+                        console.log('Uploading file:', file.name, 'Size:', file.size, 'Type:', file.type);
+                        const filename = `${Date.now()}_${file.name}`;
+                        const ref = storage.ref(`approvals/${currentDeliveryId}/${filename}`);
+                        
+                        // Try to upload
+                        const uploadTask = await ref.put(file);
+                        console.log('Upload successful');
+                        
+                        // Get download URL
                         imageUrl = await ref.getDownloadURL();
+                        console.log('Download URL:', imageUrl);
                     } catch (uploadError) {
                         console.error('Image upload error:', uploadError);
-                        alert('שגיאה בהעלאת תמונה: ' + uploadError.message);
+                        console.error('Error code:', uploadError.code);
+                        console.error('Error message:', uploadError.message);
+                        
+                        // Show detailed error to user
+                        if (uploadError.code === 'storage/unauthorized') {
+                            alert('אין הרשאה להעלאת תמונה. אנא בדוק את הגדרות Firebase Storage.');
+                        } else if (uploadError.code === 'storage/unknown') {
+                            alert('שגיאה ברשת. אנא נסה שוב.');
+                        } else {
+                            alert('שגיאה בהעלאת תמונה: ' + uploadError.message);
+                        }
                         return;
                     }
                 }
@@ -859,7 +877,7 @@
                     completed: true,
                     completedAt: new Date()
                 });
-                alert('משלוח עודכן');
+                alert('משלוח עודכן בהצלחה');
                 closeModal('completeDeliveryModal');
                 // Clear file inputs
                 document.getElementById('approvalImage').value = '';
@@ -867,7 +885,10 @@
                 document.getElementById('imagePreview').style.display = 'none';
                 loadDeliveries();
                 loadDashboard();
-            } catch (error) { alert('שגיאה: ' + error.message); }
+            } catch (error) { 
+                console.error('Delivery submission error:', error);
+                alert('שגיאה: ' + error.message); 
+            }
         }
 
         async function sendInvite() {
