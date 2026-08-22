@@ -857,15 +857,8 @@
                         console.error('Error code:', uploadError.code);
                         console.error('Error message:', uploadError.message);
                         
-                        // Show detailed error to user
-                        if (uploadError.code === 'storage/unauthorized') {
-                            alert('אין הרשאה להעלאת תמונה. אנא בדוק את הגדרות Firebase Storage.');
-                        } else if (uploadError.code === 'storage/unknown') {
-                            alert('שגיאה ברשת. אנא נסה שוב.');
-                        } else {
-                            alert('שגיאה בהעלאת תמונה: ' + uploadError.message);
-                        }
-                        return;
+                        // Show warning but allow submission without image
+                        console.warn('Image upload failed, but continuing without image');
                     }
                 }
                 
