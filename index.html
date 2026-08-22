@@ -685,16 +685,11 @@
             avatar.textContent = initials;
             avatar.style.backgroundColor = color;
 
-            console.log('=== USER LOGGED IN ===');
-            console.log('Role:', currentUserData.role);
-            console.log('Email:', currentUser.email);
-
             // Handle invitations tab - ONLY show for owner
             const inviteTab = document.getElementById('inviteTab');
             if (inviteTab) {
                 if (currentUserData.role === 'owner') {
                     inviteTab.style.cssText = 'display: flex !important;';
-                    console.log('✓ Showing inviteTab for owner');
                 } else {
                     inviteTab.style.cssText = 'display: none !important;';
                 }
@@ -705,13 +700,11 @@
             if (newDeliveryBtn) {
                 if (currentUserData.role === 'owner' || currentUserData.role === 'admin_driver') {
                     newDeliveryBtn.style.cssText = 'display: block !important;';
-                    console.log('✓ Showing newDeliveryBtn for ' + currentUserData.role);
                 } else {
                     newDeliveryBtn.style.cssText = 'display: none !important;';
                 }
             }
             
-            console.log('=== APP LOADED ===');
             switchView('dashboard');
         }
 
@@ -754,11 +747,24 @@
             if (!deliveries.length) { content.innerHTML = '<p>אין משלוחים</p>'; return; }
             
             content.innerHTML = deliveries.map(d => `<div class="card">
-                <div class="card-title">${d.clientName}<span class="badge badge-${d.status.replace(' ', '-')}">${d.status}</span></div>
-                <div class="card-info"><div>👤 ${d.driverName}</div><div>📍 ${d.locationAddress}</div><div>⚖️ ${d.assignedWeight} טון</div>
-                ${d.actualWeight ? `<div>בפועל: ${d.actualWeight} טון</div>` : ''} ${d.approvalId ? `<div>אישור: ${d.approvalId}</div>` : ''}
-                ${d.approvalImage ? `<div style="margin-top: 10px;"><img src="${d.approvalImage}" style="width: 100%; max-width: 200px; border-radius: 6px; margin-bottom: 8px; cursor: pointer;" onclick="window.open('${d.approvalImage}', '_blank')"><a href="${d.approvalImage}" download="${d.approvalImage.split('/').pop()}" style="display: inline-block; padding: 8px 14px; background: #667eea; color: white; border-radius: 6px; text-decoration: none; font-size: 12px; border: none; cursor: pointer;">⬇️ הורד</a></div>` : ''}</div>
-                ${(currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') && !d.completed ? `<button class="btn btn-primary" style="margin-top: 10px;" onclick="openCompleteModal('${d.id}')">השלם</button>` : ''}
+                <div class="card-title" style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">${d.clientName}<span class="badge badge-${d.status.replace(' ', '-')}">${d.status}</span></div>
+                
+                <div class="card-info" style="font-size: 14px; line-height: 1.6; margin-bottom: 12px;">
+                    <div>👤 ${d.driverName}</div>
+                    <div>📍 ${d.locationAddress}</div>
+                    <div>⚖️ ${d.assignedWeight} טון</div>
+                    ${d.actualWeight ? `<div>בפועל: ${d.actualWeight} טון</div>` : ''} 
+                    ${d.approvalId ? `<div>אישור: ${d.approvalId}</div>` : ''}
+                </div>
+                
+                ${d.approvalImage ? `<div style="text-align: center; margin-bottom: 12px;">
+                    <img src="${d.approvalImage}" style="width: 100%; max-width: 280px; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; cursor: pointer;" onclick="window.open('${d.approvalImage}', '_blank')">
+                </div>` : ''}
+                
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    ${(currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') && !d.completed ? `<button class="btn btn-primary" onclick="openCompleteModal('${d.id}')" style="flex: 0 0 auto;">השלם</button>` : ''}
+                    ${d.approvalImage ? `<a href="${d.approvalImage}" download="${d.approvalImage.split('/').pop()}" style="padding: 8px 12px; background: #667eea; color: white; border-radius: 6px; text-decoration: none; font-size: 13px; border: none; cursor: pointer; flex: 0 0 auto;">⬇️ הורד</a>` : ''}
+                </div>
             </div>`).join('');
         }
 
@@ -839,8 +845,6 @@
                 
                 if (file) {
                     try {
-                        console.log('Requesting pre-signed URL from Lambda...');
-                        
                         // Step 1: Get pre-signed URL from Lambda API Gateway
                         const presignResponse = await fetch('https://wtf0h3167a.execute-api.eu-west-1.amazonaws.com/cement-s3-api-prod/presigner', {
                             method: 'POST',
@@ -856,19 +860,14 @@
                         }
                         
                         const responseData = await presignResponse.json();
-                        console.log('Lambda response:', responseData);
                         
                         // Lambda wraps the response in a body string, so parse it
                         const bodyData = typeof responseData.body === 'string' 
                             ? JSON.parse(responseData.body) 
                             : responseData.body;
                         
-                        console.log('Body data:', bodyData);
                         const uploadUrl = bodyData.uploadUrl;
                         const fileKey = bodyData.fileKey;
-                        console.log('uploadUrl:', uploadUrl);
-                        console.log('fileKey:', fileKey);
-                        console.log('Got pre-signed URL, uploading to S3...');
                         
                         // Step 2: Upload file to S3 using pre-signed URL
                         const uploadResponse = await fetch(uploadUrl, {
@@ -881,11 +880,8 @@
                             throw new Error('S3 upload failed: ' + uploadResponse.status);
                         }
                         
-                        console.log('Upload successful!');
-                        
                         // Step 3: Construct S3 URL
                         imageUrl = `https://cement-delivery-approvals.s3.eu-west-1.amazonaws.com/${fileKey}`;
-                        console.log('S3 URL:', imageUrl);
                         
                     } catch (uploadError) {
                         console.error('Image upload error:', uploadError);
