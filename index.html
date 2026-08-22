@@ -8,7 +8,6 @@
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-storage-compat.js"></script>
     
     <style>
         * {
@@ -631,7 +630,6 @@
 
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
-        const storage = firebase.storage();
 
         let currentUser = null, currentUserData = null, currentDeliveryId = null, drivers = [];
 
@@ -841,27 +839,51 @@
                 
                 if (file) {
                     try {
-                        console.log('Uploading file:', file.name, 'Size:', file.size, 'Type:', file.type);
-                        const filename = `${Date.now()}_${file.name}`;
-                        const ref = storage.ref(`approvals/${currentDeliveryId}/${filename}`);
+                        console.log('Requesting pre-signed URL from Worker...');
                         
-                        // Try to upload
-                        const uploadTask = await ref.put(file);
-                        console.log('Upload successful');
+                        // Step 1: Get pre-signed URL from Worker
+                        const presignResponse = await fetch('https://cement-s3-uploader.imrisat.workers.dev/', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                deliveryId: currentDeliveryId,
+                                filename: file.name
+                            })
+                        });
                         
-                        // Get download URL
-                        imageUrl = await ref.getDownloadURL();
-                        console.log('Download URL:', imageUrl);
+                        if (!presignResponse.ok) {
+                            throw new Error('Failed to get pre-signed URL: ' + presignResponse.status);
+                        }
+                        
+                        const { uploadUrl, fileKey } = await presignResponse.json();
+                        console.log('Got pre-signed URL, uploading to S3...');
+                        
+                        // Step 2: Upload file to S3 using pre-signed URL
+                        const uploadResponse = await fetch(uploadUrl, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': file.type || 'image/jpeg' },
+                            body: file
+                        });
+                        
+                        if (!uploadResponse.ok) {
+                            throw new Error('S3 upload failed: ' + uploadResponse.status);
+                        }
+                        
+                        console.log('Upload successful!');
+                        
+                        // Step 3: Construct S3 URL
+                        imageUrl = `https://cement-delivery-approvals.s3.eu-west-1.amazonaws.com/${fileKey}`;
+                        console.log('S3 URL:', imageUrl);
+                        
                     } catch (uploadError) {
                         console.error('Image upload error:', uploadError);
-                        console.error('Error code:', uploadError.code);
                         console.error('Error message:', uploadError.message);
-                        
-                        // Show warning but allow submission without image
-                        console.warn('Image upload failed, but continuing without image');
+                        alert('שגיאה בהעלאת תמונה: ' + uploadError.message);
+                        return;
                     }
                 }
                 
+                // Step 4: Save to Firestore
                 await db.collection('deliveries').doc(currentDeliveryId).update({
                     approvalId: document.getElementById('approvalId').value,
                     actualWeight: parseFloat(document.getElementById('actualWeight').value),
