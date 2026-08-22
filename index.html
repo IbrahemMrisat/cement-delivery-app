@@ -802,11 +802,26 @@
                 </div>` : ''}
                 
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    ${(currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') && !d.completed ? `<button class="btn btn-primary" onclick="openCompleteModal('${d.id}')" style="flex: 0 0 auto;">השלם</button>` : ''}
+                    ${(currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') && !d.completed ? `
+                        <select onchange="updateStatus('${d.id}', this.value)" style="padding: 8px 12px; background: #667eea; color: white; border: none; border-radius: 6px; font-size: 13px; cursor: pointer;">
+                            <option value="${d.status}">${d.status}</option>
+                            ${d.status !== 'ממתין' ? `<option value="ממתין">ממתין</option>` : ''}
+                            ${d.status !== 'בדרך' ? `<option value="בדרך">בדרך</option>` : ''}
+                            ${d.status !== 'בתהליך' ? `<option value="בתהליך">בתהליך</option>` : ''}
+                        </select>
+                        <button class="btn btn-primary" onclick="openCompleteModal('${d.id}')" style="flex: 0 0 auto;">השלם</button>
+                    ` : ''}
                     ${d.approvalImage ? `<a href="${d.approvalImage}" download="${d.approvalImage.split('/').pop()}" style="padding: 8px 12px; background: #667eea; color: white; border-radius: 6px; text-decoration: none; font-size: 13px; border: none; cursor: pointer; flex: 0 0 auto;">⬇️ הורד</a>` : ''}
                     ${currentUserData.role === 'owner' ? `<button onclick="deleteDelivery('${d.id}')" style="padding: 8px 12px; background: #ff6b6b; color: white; border-radius: 6px; font-size: 13px; border: none; cursor: pointer; flex: 0 0 auto;">🗑️ מחק</button>` : ''}
                 </div>
             </div>`).join('');
+        }
+
+        async function updateStatus(id, newStatus) {
+            try {
+                await db.collection('deliveries').doc(id).update({ status: newStatus });
+                loadDeliveries();
+            } catch (error) { alert('שגיאה: ' + error.message); }
         }
 
         async function deleteDelivery(id) {
