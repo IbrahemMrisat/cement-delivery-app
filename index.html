@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>מנהל משלוחי בטון</title>
     
-    <!-- Firebase SDK (FREE) -->
+    <!-- Firebase SDK (Browser compatible) -->
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-storage-compat.js"></script>
@@ -735,22 +735,24 @@
                 };
 
                 content.innerHTML = `
-                    <div class="stats-grid">
-                        <div class="stat-card" style="background: #667eea;">
-                            <div>${stats.total}</div>
-                            <div>סה״כ משלוחים</div>
-                        </div>
-                        <div class="stat-card" style="background: #27ae60;">
-                            <div>${stats.completed}</div>
-                            <div>משלוחים הושלמו</div>
-                        </div>
-                        <div class="stat-card" style="background: #f39c12;">
-                            <div>${stats.pending}</div>
-                            <div>ממתינים</div>
-                        </div>
-                        <div class="stat-card" style="background: #3498db;">
-                            <div>${stats.inProgress}</div>
-                            <div>בתהליך</div>
+                    <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; text-align: center;">
+                            <div>
+                                <div style="font-size: 24px; font-weight: bold; color: #667eea;">${stats.total}</div>
+                                <div style="font-size: 12px; color: #666;">סה״כ משלוחים</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 24px; font-weight: bold; color: #27ae60;">${stats.completed}</div>
+                                <div style="font-size: 12px; color: #666;">הושלמו</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 24px; font-weight: bold; color: #f39c12;">${stats.pending}</div>
+                                <div style="font-size: 12px; color: #666;">ממתינים</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 24px; font-weight: bold; color: #3498db;">${stats.inProgress}</div>
+                                <div style="font-size: 12px; color: #666;">בתהליך</div>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -764,17 +766,19 @@
                 const completed = deliveries.filter(d => d.completed);
 
                 content.innerHTML = `
-                    <div class="stats-grid">
-                        <div class="stat-card" style="background: #e74c3c;">
-                            <div>${pending.length}</div>
-                            <div>משלוחים ממתינים</div>
-                        </div>
-                        <div class="stat-card" style="background: #27ae60;">
-                            <div>${completed.length}</div>
-                            <div>משלוחים הושלמו</div>
+                    <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: center;">
+                            <div>
+                                <div style="font-size: 24px; font-weight: bold; color: #e74c3c;">${pending.length}</div>
+                                <div style="font-size: 12px; color: #666;">ממתינים</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 24px; font-weight: bold; color: #27ae60;">${completed.length}</div>
+                                <div style="font-size: 12px; color: #666;">הושלמו</div>
+                            </div>
                         </div>
                     </div>
-                    <h3 style="margin-top: 20px; margin-bottom: 10px;">משלוחים ממתינים:</h3>
+                    <h3 style="margin-top: 15px; margin-bottom: 10px; font-size: 16px;">משלוחים ממתינים:</h3>
                     ${pending.length > 0 ? pending.map(d => `
                         <div class="delivery-card" onclick="openCompleteModal('${d.id}')">
                             <div class="delivery-card-header">
@@ -795,8 +799,11 @@
                 const deliveries = deliveriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
                 content.innerHTML = `
-                    <div style="margin-top: 20px;">
-                        <p>סה״כ משלוחים שהושלמו: <strong>${deliveries.length}</strong></p>
+                    <div style="background: #f9f9f9; padding: 15px; border-radius: 8px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: bold; color: #27ae60;">${deliveries.length}</div>
+                            <div style="font-size: 12px; color: #666;">משלוחים שהושלמו</div>
+                        </div>
                     </div>
                 `;
             }
