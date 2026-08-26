@@ -12,75 +12,55 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body { width: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #f5f7ff 0%, #f0e6ff 100%); color: #2d1b4e; }
-        
         .app-container { display: flex; flex-direction: column; height: 100vh; }
         .app-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); color: white; padding: 18px 24px; box-shadow: 0 8px 32px rgba(102, 126, 234, 0.25); }
         .app-header h1 { font-size: 22px; font-weight: 700; }
-        
         .tabs { display: flex; gap: 0; border-bottom: 2px solid #e8e0ff; overflow-x: auto; background: white; padding: 0 12px; }
         .tab-btn { padding: 16px 20px; background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 600; color: #999; white-space: nowrap; border-bottom: 3px solid transparent; transition: all 0.3s ease; }
         .tab-btn:hover { color: #667eea; }
         .tab-btn.active { color: #667eea; border-bottom-color: #667eea; }
-        
         .app-content { flex: 1; overflow-y: auto; padding: 32px; }
         .view-section { display: none; }
         .view-section.active { display: block; animation: fadeIn 0.3s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        
         .view-section h2 { font-size: 28px; font-weight: 700; margin-bottom: 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        
         .form-group { margin-bottom: 20px; }
         .form-group label { display: block; font-size: 14px; font-weight: 600; color: #2d1b4e; margin-bottom: 8px; }
         .form-group input, .form-group select { width: 100%; padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; font-size: 14px; background: white; color: #2d1b4e; font-family: inherit; transition: all 0.3s ease; }
         .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
-        
         .btn { padding: 12px 20px; border: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
         .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); width: 100%; margin-bottom: 24px; padding: 14px 20px; font-size: 15px; }
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); }
         .btn-secondary { background: #f0f0f8; color: #667eea; border: 2px solid #e8e0ff; }
         .btn-secondary:hover { background: #e8e0ff; }
         .btn-success { background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); color: white; width: 100%; padding: 14px; }
-        
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4); z-index: 1000; align-items: center; justify-content: center; }
         .modal.active { display: flex; }
         .modal-content { background: white; border-radius: 24px; padding: 32px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); }
         .modal-header { font-size: 24px; font-weight: 700; margin-bottom: 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
         .modal-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
-        
         .table-container { overflow-x: auto; margin-bottom: 24px; }
         table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); }
         th { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 14px; text-align: right; font-weight: 600; font-size: 13px; }
         td { padding: 14px; border-bottom: 1px solid #f0e6ff; font-size: 14px; }
         tr:hover { background: #f9f9ff; }
-        
         .action-btns { display: flex; gap: 8px; }
         .action-btn { padding: 6px 10px; border: none; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
         .edit-btn { background: #ffa726; color: white; }
         .delete-btn { background: #ff6b6b; color: white; }
-        
         .notification { position: fixed; top: 20px; right: 20px; z-index: 9999; padding: 14px 18px; border-radius: 12px; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); animation: slideIn 0.3s ease; }
         @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
         .notification-success { background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); color: white; }
         .notification-error { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white; }
-        
         .card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); border: 1px solid #f0e6ff; }
         .card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15); }
-        
-        @media (max-width: 768px) {
-            .app-header { padding: 14px 16px; }
-            .app-content { padding: 20px; }
-            .modal-content { padding: 24px; }
-            .modal-footer { grid-template-columns: 1fr; }
-        }
     </style>
 </head>
 <body>
     <div class="app-container">
         <div id="notificationContainer"></div>
         
-        <div class="app-header">
-            <h1>🚚 מערכת ניהול משלוחי בטון</h1>
-        </div>
+        <div class="app-header"><h1>🚚 מערכת ניהול משלוחי בטון</h1></div>
         
         <div class="tabs">
             <button class="tab-btn active" onclick="switchView('dashboard', event)">📊 לוח בקרה</button>
@@ -92,226 +72,29 @@
         </div>
         
         <div class="app-content">
-            <!-- DASHBOARD -->
-            <div class="view-section active" id="dashboardView">
-                <h2>לוח בקרה</h2>
-                <div id="dashboardContent"></div>
-            </div>
-            
-            <!-- DELIVERIES -->
-            <div class="view-section" id="deliveriesView">
-                <h2>משלוחים</h2>
-                <button class="btn btn-primary" onclick="openDeliveryModal()">➕ משלוח חדש</button>
-                <input type="text" id="searchInput" placeholder="🔍 חפש..." style="width: 100%; padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; margin-bottom: 24px;">
-                <div id="deliveriesContent"></div>
-            </div>
-            
-            <!-- DRIVERS -->
-            <div class="view-section" id="driversView">
-                <h2>👤 ניהול נהגים</h2>
-                <button class="btn btn-primary" onclick="openDriverModal()">➕ הוסף נהג</button>
-                <div class="table-container">
-                    <table>
-                        <thead><tr><th>שם</th><th>טלפון</th><th>מספר רכב</th><th>פעולות</th></tr></thead>
-                        <tbody id="driversTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
-            
-            <!-- CEMENT COMPANIES -->
-            <div class="view-section" id="companiesView">
-                <h2>🏢 חברות בטון</h2>
-                <button class="btn btn-primary" onclick="openCompanyModal()">➕ הוסף חברה</button>
-                <div class="table-container">
-                    <table>
-                        <thead><tr><th>שם</th><th>מנהל אישורים</th><th>טלפון</th><th>פעולות</th></tr></thead>
-                        <tbody id="companiesTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
-            
-            <!-- ORIGINS -->
-            <div class="view-section" id="originsView">
-                <h2>🏭 מקורות בטון</h2>
-                <button class="btn btn-primary" onclick="openOriginModal()">➕ הוסף מקור</button>
-                <div class="table-container">
-                    <table>
-                        <thead><tr><th>שם</th><th>חברת בטון</th><th>פעולות</th></tr></thead>
-                        <tbody id="originsTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
-            
-            <!-- CLIENTS -->
-            <div class="view-section" id="clientsView">
-                <h2>👥 לקוחות</h2>
-                <button class="btn btn-primary" onclick="openClientModal()">➕ הוסף לקוח</button>
-                <div class="table-container">
-                    <table>
-                        <thead><tr><th>שם</th><th>חברה</th><th>מקור</th><th>טלפון</th><th>פעולות</th></tr></thead>
-                        <tbody id="clientsTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
+            <div class="view-section active" id="dashboardView"><h2>לוח בקרה</h2><div id="dashboardContent"></div></div>
+            <div class="view-section" id="deliveriesView"><h2>משלוחים</h2><button class="btn btn-primary" onclick="openDeliveryModal()">➕ משלוח חדש</button><input type="text" id="searchInput" placeholder="🔍 חפש..." style="width: 100%; padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; margin-bottom: 24px;"><div id="deliveriesContent"></div></div>
+            <div class="view-section" id="driversView"><h2>👤 ניהול נהגים</h2><button class="btn btn-primary" onclick="openDriverModal()">➕ הוסף נהג</button><div class="table-container"><table><thead><tr><th>שם</th><th>טלפון</th><th>מספר רכב</th><th>פעולות</th></tr></thead><tbody id="driversTableBody"></tbody></table></div></div>
+            <div class="view-section" id="companiesView"><h2>🏢 חברות בטון</h2><button class="btn btn-primary" onclick="openCompanyModal()">➕ הוסף חברה</button><div class="table-container"><table><thead><tr><th>שם</th><th>מנהל אישורים</th><th>טלפון</th><th>פעולות</th></tr></thead><tbody id="companiesTableBody"></tbody></table></div></div>
+            <div class="view-section" id="originsView"><h2>🏭 מקורות בטון</h2><button class="btn btn-primary" onclick="openOriginModal()">➕ הוסף מקור</button><div class="table-container"><table><thead><tr><th>שם</th><th>חברת בטון</th><th>פעולות</th></tr></thead><tbody id="originsTableBody"></tbody></table></div></div>
+            <div class="view-section" id="clientsView"><h2>👥 לקוחות</h2><button class="btn btn-primary" onclick="openClientModal()">➕ הוסף לקוח</button><div class="table-container"><table><thead><tr><th>שם</th><th>חברה</th><th>מקור</th><th>טלפון</th><th>פעולות</th></tr></thead><tbody id="clientsTableBody"></tbody></table></div></div>
         </div>
     </div>
     
-    <!-- DRIVER MODAL -->
-    <div class="modal" id="driverModal">
-        <div class="modal-content">
-            <div class="modal-header">🚗 נהג</div>
-            <div class="form-group">
-                <label>שם:</label>
-                <input type="text" id="driverName" placeholder="שם מלא">
-            </div>
-            <div class="form-group">
-                <label>טלפון:</label>
-                <input type="tel" id="driverPhone" placeholder="050xxxxxxx">
-            </div>
-            <div class="form-group">
-                <label>מספר רכב (8 ספרות):</label>
-                <input type="text" id="driverCar" placeholder="12345678" maxlength="8">
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-primary" style="width: 100%;" onclick="saveDriver()">💾 שמור</button>
-                <button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('driverModal')">ביטול</button>
-            </div>
-        </div>
-    </div>
+    <div class="modal" id="driverModal"><div class="modal-content"><div class="modal-header">🚗 נהג</div><div class="form-group"><label>שם:</label><input type="text" id="driverName" placeholder="שם מלא"></div><div class="form-group"><label>טלפון:</label><input type="tel" id="driverPhone" placeholder="050xxxxxxx"></div><div class="form-group"><label>מספר רכב (8 ספרות):</label><input type="text" id="driverCar" placeholder="12345678" maxlength="8"></div><div class="modal-footer"><button class="btn btn-primary" style="width: 100%;" onclick="saveDriver()">💾 שמור</button><button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('driverModal')">ביטול</button></div></div></div>
     
-    <!-- COMPANY MODAL -->
-    <div class="modal" id="companyModal">
-        <div class="modal-content">
-            <div class="modal-header">🏢 חברת בטון</div>
-            <div class="form-group">
-                <label>שם החברה:</label>
-                <input type="text" id="companyName" placeholder="שם">
-            </div>
-            <div class="form-group">
-                <label>מנהל אישורים:</label>
-                <input type="text" id="companyReviewer" placeholder="שם מלא">
-            </div>
-            <div class="form-group">
-                <label>טלפון:</label>
-                <input type="tel" id="companyPhone" placeholder="050xxxxxxx">
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-primary" style="width: 100%;" onclick="saveCompany()">💾 שמור</button>
-                <button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('companyModal')">ביטול</button>
-            </div>
-        </div>
-    </div>
+    <div class="modal" id="companyModal"><div class="modal-content"><div class="modal-header">🏢 חברת בטון</div><div class="form-group"><label>שם החברה:</label><input type="text" id="companyName" placeholder="שם"></div><div class="form-group"><label>מנהל אישורים:</label><input type="text" id="companyReviewer" placeholder="שם מלא"></div><div class="form-group"><label>טלפון:</label><input type="tel" id="companyPhone" placeholder="050xxxxxxx"></div><div class="modal-footer"><button class="btn btn-primary" style="width: 100%;" onclick="saveCompany()">💾 שמור</button><button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('companyModal')">ביטול</button></div></div></div>
     
-    <!-- ORIGIN MODAL -->
-    <div class="modal" id="originModal">
-        <div class="modal-content">
-            <div class="modal-header">🏭 מקור בטון</div>
-            <div class="form-group">
-                <label>שם המקור:</label>
-                <input type="text" id="originName" placeholder="שם">
-            </div>
-            <div class="form-group">
-                <label>חברת בטון:</label>
-                <select id="originCompany"></select>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-primary" style="width: 100%;" onclick="saveOrigin()">💾 שמור</button>
-                <button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('originModal')">ביטול</button>
-            </div>
-        </div>
-    </div>
+    <div class="modal" id="originModal"><div class="modal-content"><div class="modal-header">🏭 מקור בטון</div><div class="form-group"><label>שם המקור:</label><input type="text" id="originName" placeholder="שם"></div><div class="form-group"><label>חברת בטון:</label><select id="originCompany"></select></div><div class="modal-footer"><button class="btn btn-primary" style="width: 100%;" onclick="saveOrigin()">💾 שמור</button><button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('originModal')">ביטול</button></div></div></div>
     
-    <!-- CLIENT MODAL -->
-    <div class="modal" id="clientModal">
-        <div class="modal-content">
-            <div class="modal-header">👥 לקוח</div>
-            <div class="form-group">
-                <label>שם הלקוח:</label>
-                <input type="text" id="clientName" placeholder="שם">
-            </div>
-            <div class="form-group">
-                <label>חברת בטון:</label>
-                <select id="clientCompany" onchange="updateClientOrigins()"></select>
-            </div>
-            <div class="form-group">
-                <label>מקור:</label>
-                <select id="clientOrigin"></select>
-            </div>
-            <div class="form-group">
-                <label>טלפון:</label>
-                <input type="tel" id="clientPhone" placeholder="050xxxxxxx">
-            </div>
-            <div class="form-group">
-                <label>כתובת:</label>
-                <input type="text" id="clientAddress" placeholder="כתובת">
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-primary" style="width: 100%;" onclick="saveClient()">💾 שמור</button>
-                <button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('clientModal')">ביטול</button>
-            </div>
-        </div>
-    </div>
+    <div class="modal" id="clientModal"><div class="modal-content"><div class="modal-header">👥 לקוח</div><div class="form-group"><label>שם הלקוח:</label><input type="text" id="clientName" placeholder="שם"></div><div class="form-group"><label>חברת בטון:</label><select id="clientCompany" onchange="updateClientOrigins()"></select></div><div class="form-group"><label>מקור:</label><select id="clientOrigin"></select></div><div class="form-group"><label>טלפון:</label><input type="tel" id="clientPhone" placeholder="050xxxxxxx"></div><div class="form-group"><label>כתובת:</label><input type="text" id="clientAddress" placeholder="כתובת"></div><div class="modal-footer"><button class="btn btn-primary" style="width: 100%;" onclick="saveClient()">💾 שמור</button><button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('clientModal')">ביטול</button></div></div></div>
     
-    <!-- DELIVERY MODAL -->
-    <div class="modal" id="deliveryModal">
-        <div class="modal-content">
-            <div class="modal-header">🚚 משלוח חדש</div>
-            <div class="form-group">
-                <label>נהג:</label>
-                <select id="deliveryDriver"></select>
-            </div>
-            <div class="form-group">
-                <label>שם לקוח:</label>
-                <input type="text" id="deliveryClientName" placeholder="שם">
-            </div>
-            <div class="form-group">
-                <label>כתובת:</label>
-                <input type="text" id="deliveryAddress" placeholder="כתובת">
-            </div>
-            <div class="form-group">
-                <label>משקל צפוי (טון):</label>
-                <input type="number" id="deliveryWeight" placeholder="0" min="0" step="0.1">
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-primary" style="width: 100%;" onclick="saveDelivery()">צור</button>
-                <button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('deliveryModal')">ביטול</button>
-            </div>
-        </div>
-    </div>
+    <div class="modal" id="deliveryModal"><div class="modal-content"><div class="modal-header">🚚 משלוח חדש</div><div class="form-group"><label>נהג:</label><select id="deliveryDriver"></select></div><div class="form-group"><label>חברת בטון:</label><select id="deliveryCompany" onchange="updateDeliveryOrigins()"></select></div><div class="form-group"><label>מקור בטון:</label><select id="deliveryOrigin" onchange="updateDeliveryClients()"></select></div><div class="form-group"><label>לקוח:</label><select id="deliveryClient"></select></div><div class="modal-footer"><button class="btn btn-primary" style="width: 100%;" onclick="saveDelivery()">צור</button><button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('deliveryModal')">ביטול</button></div></div></div>
     
-    <!-- COMPLETE DELIVERY MODAL -->
-    <div class="modal" id="completeDeliveryModal">
-        <div class="modal-content">
-            <div class="modal-header">✅ השלם משלוח</div>
-            <div class="form-group">
-                <label>מספר אישור:</label>
-                <input type="text" id="completionApprovalId" placeholder="מספר">
-            </div>
-            <div class="form-group">
-                <label>משקל בפועל (טון):</label>
-                <input type="number" id="completionActualWeight" placeholder="0" min="0" step="0.1">
-            </div>
-            <div class="form-group">
-                <label>תמונה:</label>
-                <input type="file" id="completionImage" accept="image/*">
-                <img id="completionImagePreview" style="display:none; margin-top: 12px; max-width: 300px; border-radius: 12px;">
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-success" style="grid-column: 1/3;" onclick="completeDelivery()">✅ השלם</button>
-                <button class="btn btn-secondary" onclick="closeModal('completeDeliveryModal')">ביטול</button>
-            </div>
-        </div>
-    </div>
+    <div class="modal" id="completeDeliveryModal"><div class="modal-content"><div class="modal-header">✅ השלם משלוח</div><div class="form-group"><label>מספר אישור:</label><input type="text" id="completionApprovalId" placeholder="מספר"></div><div class="form-group"><label>משקל בפועל (טון):</label><input type="number" id="completionActualWeight" placeholder="0" min="0" step="0.1"></div><div class="form-group"><label>תמונה:</label><input type="file" id="completionImage" accept="image/*"><img id="completionImagePreview" style="display:none; margin-top: 12px; max-width: 300px; border-radius: 12px;"></div><div class="modal-footer"><button class="btn btn-success" style="grid-column: 1/3;" onclick="completeDelivery()">✅ השלם</button><button class="btn btn-secondary" onclick="closeModal('completeDeliveryModal')">ביטול</button></div></div></div>
 
     <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyBL87Jzod19uVYq89d7YQ8pYIfEvPvNifM",
-            authDomain: "truckdeliverymanagemen.firebaseapp.com",
-            projectId: "truckdeliverymanagemen",
-            messagingSenderId: "1013982962311",
-            appId: "1:1013982962311:web:1ea59e64cdf15f3c390e22"
-        };
-
+        const firebaseConfig = { apiKey: "AIzaSyBL87Jzod19uVYq89d7YQ8pYIfEvPvNifM", authDomain: "truckdeliverymanagemen.firebaseapp.com", projectId: "truckdeliverymanagemen", messagingSenderId: "1013982962311", appId: "1:1013982962311:web:1ea59e64cdf15f3c390e22" };
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const storage = firebase.storage();
@@ -319,7 +102,6 @@
         let drivers = [], companies = [], origins = [], clients = [], deliveries = [];
         let editingDriverId = null, editingCompanyId = null, editingOriginId = null, editingClientId = null, completingDeliveryId = null;
 
-        // NOTIFICATIONS
         function showNotification(message, type = 'success') {
             const n = document.createElement('div');
             n.className = `notification notification-${type}`;
@@ -328,18 +110,16 @@
             setTimeout(() => n.remove(), 3000);
         }
 
-        // MODALS
         function openModal(id) { document.getElementById(id).classList.add('active'); }
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
-        // FORMATTING
         function formatCarNumber(num) {
             const d = (num || '').replace(/\D/g, '');
             return d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5, 8);
         }
         function parseCarNumber(formatted) { return formatted.replace(/\D/g, '').slice(0, 8); }
 
-        // ===== DRIVERS =====
+        // DRIVERS
         async function loadDrivers() {
             try {
                 const snap = await db.collection('drivers').get();
@@ -351,19 +131,7 @@
 
         function renderDriversTable() {
             const tbody = document.getElementById('driversTableBody');
-            tbody.innerHTML = drivers.map(d => `
-                <tr>
-                    <td>${d.name}</td>
-                    <td>${d.phone}</td>
-                    <td>${formatCarNumber(d.carNumber)}</td>
-                    <td>
-                        <div class="action-btns">
-                            <button class="action-btn edit-btn" onclick="editDriver('${d.id}')">✏️</button>
-                            <button class="action-btn delete-btn" onclick="deleteDriver('${d.id}')">🗑️</button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = drivers.map(d => `<tr><td>${d.name}</td><td>${d.phone}</td><td>${formatCarNumber(d.carNumber)}</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editDriver('${d.id}')">✏️</button><button class="action-btn delete-btn" onclick="deleteDriver('${d.id}')">🗑️</button></div></td></tr>`).join('');
         }
 
         function updateDriverDropdowns() {
@@ -422,7 +190,7 @@
             } catch (e) { showNotification('שגיאה', 'error'); }
         }
 
-        // ===== CEMENT COMPANIES =====
+        // CEMENT COMPANIES
         async function loadCementCompanies() {
             try {
                 const snap = await db.collection('cementCompanies').get();
@@ -434,25 +202,14 @@
 
         function renderCompaniesTable() {
             const tbody = document.getElementById('companiesTableBody');
-            tbody.innerHTML = companies.map(c => `
-                <tr>
-                    <td>${c.name}</td>
-                    <td>${c.reviewer || '-'}</td>
-                    <td>${c.phone || '-'}</td>
-                    <td>
-                        <div class="action-btns">
-                            <button class="action-btn edit-btn" onclick="editCompany('${c.id}')">✏️</button>
-                            <button class="action-btn delete-btn" onclick="deleteCompany('${c.id}')">🗑️</button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = companies.map(c => `<tr><td>${c.name}</td><td>${c.reviewer || '-'}</td><td>${c.phone || '-'}</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editCompany('${c.id}')">✏️</button><button class="action-btn delete-btn" onclick="deleteCompany('${c.id}')">🗑️</button></div></td></tr>`).join('');
         }
 
         function updateCompanyDropdowns() {
             const html = '<option value="">בחר חברה</option>' + companies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
             document.getElementById('originCompany').innerHTML = html;
             document.getElementById('clientCompany').innerHTML = html;
+            document.getElementById('deliveryCompany').innerHTML = html;
         }
 
         function openCompanyModal() {
@@ -506,7 +263,7 @@
             } catch (e) { showNotification('שגיאה', 'error'); }
         }
 
-        // ===== ORIGINS =====
+        // ORIGINS
         async function loadOrigins() {
             try {
                 const snap = await db.collection('origins').get();
@@ -519,18 +276,7 @@
             const tbody = document.getElementById('originsTableBody');
             tbody.innerHTML = origins.map(o => {
                 const c = companies.find(x => x.id === o.cementCompanyId);
-                return `
-                    <tr>
-                        <td>${o.name}</td>
-                        <td>${c ? c.name : '-'}</td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="action-btn edit-btn" onclick="editOrigin('${o.id}')">✏️</button>
-                                <button class="action-btn delete-btn" onclick="deleteOrigin('${o.id}')">🗑️</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
+                return `<tr><td>${o.name}</td><td>${c ? c.name : '-'}</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editOrigin('${o.id}')">✏️</button><button class="action-btn delete-btn" onclick="deleteOrigin('${o.id}')">🗑️</button></div></td></tr>`;
             }).join('');
         }
 
@@ -582,7 +328,7 @@
             } catch (e) { showNotification('שגיאה', 'error'); }
         }
 
-        // ===== CLIENTS =====
+        // CLIENTS
         async function loadClients() {
             try {
                 const snap = await db.collection('clients').get();
@@ -596,20 +342,7 @@
             tbody.innerHTML = clients.map(cl => {
                 const c = companies.find(x => x.id === cl.cementCompanyId);
                 const o = origins.find(x => x.id === cl.originId);
-                return `
-                    <tr>
-                        <td>${cl.name}</td>
-                        <td>${c ? c.name : '-'}</td>
-                        <td>${o ? o.name : '-'}</td>
-                        <td>${cl.phone}</td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="action-btn edit-btn" onclick="editClient('${cl.id}')">✏️</button>
-                                <button class="action-btn delete-btn" onclick="deleteClient('${cl.id}')">🗑️</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
+                return `<tr><td>${cl.name}</td><td>${c ? c.name : '-'}</td><td>${o ? o.name : '-'}</td><td>${cl.phone}</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editClient('${cl.id}')">✏️</button><button class="action-btn delete-btn" onclick="deleteClient('${cl.id}')">🗑️</button></div></td></tr>`;
             }).join('');
         }
 
@@ -682,7 +415,7 @@
             } catch (e) { showNotification('שגיאה', 'error'); }
         }
 
-        // ===== DELIVERIES =====
+        // DELIVERIES
         async function loadDeliveries() {
             try {
                 const snap = await db.collection('deliveries').get();
@@ -704,55 +437,91 @@
                 content.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">אין משלוחים</p>';
                 return;
             }
-            content.innerHTML = items.map(d => `
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-                        <strong>${d.clientName}</strong>
-                        <span style="background: ${d.completed ? '#4ecdc4' : '#ffa726'}; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px;">${d.completed ? 'הושלם' : 'ממתין'}</span>
+            content.innerHTML = items.map(d => {
+                const company = companies.find(c => c.id === d.cementCompanyId);
+                const origin = origins.find(o => o.id === d.originId);
+                return `
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <strong>${d.clientName}</strong>
+                            <span style="background: ${d.completed ? '#4ecdc4' : '#ffa726'}; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px;">${d.completed ? 'הושלם' : 'ממתין'}</span>
+                        </div>
+                        <div style="font-size: 13px; color: #666; line-height: 1.8;">
+                            <div>👤 ${d.driverName || '-'} ${d.driverPhone ? `(${d.driverPhone})` : ''}</div>
+                            <div>🏢 ${company ? company.name : '-'}</div>
+                            <div>🏭 ${origin ? origin.name : '-'}</div>
+                            <div>📍 ${d.locationAddress || '-'}</div>
+                            ${d.approvalId ? `<div style="margin-top: 8px; color: #4ecdc4; font-weight: 600;">✓ אישור: ${d.approvalId}</div>` : ''}
+                            ${d.actualWeight ? `<div>✓ משקל בפועל: ${d.actualWeight} טון</div>` : ''}
+                        </div>
+                        ${d.approvalImage ? `<img src="${d.approvalImage}" style="width: 100%; max-width: 280px; height: 180px; object-fit: cover; border-radius: 8px; margin: 12px 0;">` : ''}
+                        <div style="display: flex; gap: 10px; margin-top: 12px;">
+                            ${!d.completed ? `<button class="btn btn-primary" style="flex: 1; margin: 0; padding: 10px;" onclick="openCompleteDeliveryModal('${d.id}')">✅ השלם</button>` : ''}
+                            ${d.approvalImage ? `<a href="${d.approvalImage}" download style="flex: 1; padding: 10px; background: #4ecdc4; color: white; border-radius: 8px; text-align: center; text-decoration: none; font-weight: 600;">⬇️</a>` : ''}
+                        </div>
                     </div>
-                    <div style="font-size: 13px; color: #666; line-height: 1.6;">
-                        <div>👤 ${d.driverName || '-'}</div>
-                        <div>📍 ${d.locationAddress || '-'}</div>
-                        <div>⚖️ ${d.assignedWeight || '0'} טון</div>
-                        ${d.actualWeight ? `<div>✓ בפועל: ${d.actualWeight} טון</div>` : ''}
-                        ${d.approvalId ? `<div>✓ אישור: ${d.approvalId}</div>` : ''}
-                    </div>
-                    ${d.approvalImage ? `<img src="${d.approvalImage}" style="width: 100%; max-width: 280px; height: 180px; object-fit: cover; border-radius: 8px; margin: 12px 0;">` : ''}
-                    <div style="display: flex; gap: 10px; margin-top: 12px;">
-                        ${!d.completed ? `<button class="btn btn-primary" style="flex: 1; margin: 0; padding: 10px;" onclick="openCompleteDeliveryModal('${d.id}')">✅ השלם</button>` : ''}
-                        ${d.approvalImage ? `<a href="${d.approvalImage}" download style="flex: 1; padding: 10px; background: #4ecdc4; color: white; border-radius: 8px; text-align: center; text-decoration: none; font-weight: 600;">⬇️</a>` : ''}
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function openDeliveryModal() {
             document.getElementById('deliveryDriver').value = '';
-            document.getElementById('deliveryClientName').value = '';
-            document.getElementById('deliveryAddress').value = '';
-            document.getElementById('deliveryWeight').value = '';
+            document.getElementById('deliveryCompany').value = '';
+            document.getElementById('deliveryOrigin').innerHTML = '<option value="">בחר מקור</option>';
+            document.getElementById('deliveryClient').innerHTML = '<option value="">בחר לקוח</option>';
             openModal('deliveryModal');
+        }
+
+        function updateDeliveryOrigins() {
+            const companyId = document.getElementById('deliveryCompany').value;
+            const select = document.getElementById('deliveryOrigin');
+            document.getElementById('deliveryClient').innerHTML = '<option value="">בחר לקוח</option>';
+            
+            if (!companyId) {
+                select.innerHTML = '<option value="">בחר מקור</option>';
+                return;
+            }
+            
+            const companyOrigins = origins.filter(o => o.cementCompanyId === companyId);
+            select.innerHTML = '<option value="">בחר מקור</option>' + companyOrigins.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+        }
+
+        function updateDeliveryClients() {
+            const companyId = document.getElementById('deliveryCompany').value;
+            const originId = document.getElementById('deliveryOrigin').value;
+            const select = document.getElementById('deliveryClient');
+            
+            if (!originId) {
+                select.innerHTML = '<option value="">בחר לקוח</option>';
+                return;
+            }
+            
+            const filteredClients = clients.filter(c => c.cementCompanyId === companyId && c.originId === originId);
+            select.innerHTML = '<option value="">בחר לקוח</option>' + filteredClients.map(c => `<option value="${c.id}">${c.name} - ${c.phone}</option>`).join('');
         }
 
         async function saveDelivery() {
             const driverId = document.getElementById('deliveryDriver').value;
-            const clientName = document.getElementById('deliveryClientName').value.trim();
-            const address = document.getElementById('deliveryAddress').value.trim();
-            const weight = parseFloat(document.getElementById('deliveryWeight').value);
+            const clientId = document.getElementById('deliveryClient').value;
             
-            if (!driverId || !clientName || !address || !weight) {
-                showNotification('אנא מלא את כל השדות', 'error');
+            if (!driverId || !clientId) {
+                showNotification('אנא בחר נהג ולקוח', 'error');
                 return;
             }
 
             try {
                 const driver = drivers.find(d => d.id === driverId);
+                const client = clients.find(c => c.id === clientId);
+                
                 await db.collection('deliveries').add({
                     driverId: driverId,
                     driverName: driver.name,
-                    clientName: clientName,
-                    locationAddress: address,
-                    assignedWeight: weight,
+                    driverPhone: driver.phone,
+                    clientId: clientId,
+                    clientName: client.name,
+                    locationAddress: client.address,
+                    cementCompanyId: client.cementCompanyId,
+                    originId: client.originId,
                     status: 'ממתין',
                     completed: false,
                     createdAt: new Date()
@@ -813,12 +582,9 @@
             } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
         }
 
-        // ===== NAVIGATION =====
         function switchView(view, event) {
             event.target.classList.add('active');
-            document.querySelectorAll('.tab-btn').forEach(b => {
-                if (b !== event.target) b.classList.remove('active');
-            });
+            document.querySelectorAll('.tab-btn').forEach(b => { if (b !== event.target) b.classList.remove('active'); });
             document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
             document.getElementById(view + 'View').classList.add('active');
             
@@ -840,24 +606,14 @@
                 
                 document.getElementById('dashboardContent').innerHTML = `
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
-                        <div class="card" style="text-align: center;">
-                            <div style="font-size: 36px; font-weight: 700; color: #667eea; margin-bottom: 8px;">${total}</div>
-                            <div style="color: #999; font-size: 14px;">סה״כ משלוחים</div>
-                        </div>
-                        <div class="card" style="text-align: center;">
-                            <div style="font-size: 36px; font-weight: 700; color: #4ecdc4; margin-bottom: 8px;">${completed}</div>
-                            <div style="color: #999; font-size: 14px;">הושלמו</div>
-                        </div>
-                        <div class="card" style="text-align: center;">
-                            <div style="font-size: 36px; font-weight: 700; color: #ffa726; margin-bottom: 8px;">${pending}</div>
-                            <div style="color: #999; font-size: 14px;">ממתינים</div>
-                        </div>
+                        <div class="card" style="text-align: center;"><div style="font-size: 36px; font-weight: 700; color: #667eea; margin-bottom: 8px;">${total}</div><div style="color: #999; font-size: 14px;">סה״כ משלוחים</div></div>
+                        <div class="card" style="text-align: center;"><div style="font-size: 36px; font-weight: 700; color: #4ecdc4; margin-bottom: 8px;">${completed}</div><div style="color: #999; font-size: 14px;">הושלמו</div></div>
+                        <div class="card" style="text-align: center;"><div style="font-size: 36px; font-weight: 700; color: #ffa726; margin-bottom: 8px;">${pending}</div><div style="color: #999; font-size: 14px;">ממתינים</div></div>
                     </div>
                 `;
             } catch (e) { showNotification('שגיאה', 'error'); }
         }
 
-        // INITIALIZE
         async function initialize() {
             await loadDrivers();
             await loadCementCompanies();
