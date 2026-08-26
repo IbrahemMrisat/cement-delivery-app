@@ -2,472 +2,95 @@
 <html dir="rtl" lang="he">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>מערכת ניהול משלוחי בטון</title>
     
-    <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js"></script>
     
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #f5f7ff 0%, #f0e6ff 100%); color: #2d1b4e; }
         
-        html, body {
-            width: 100%;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
-            background: linear-gradient(135deg, #f5f7ff 0%, #f0e6ff 100%);
-            color: #2d1b4e;
-        }
+        .app-container { display: flex; flex-direction: column; height: 100vh; }
+        .app-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); color: white; padding: 18px 24px; box-shadow: 0 8px 32px rgba(102, 126, 234, 0.25); }
+        .app-header h1 { font-size: 22px; font-weight: 700; }
         
-        /* APP LAYOUT */
-        .app-container {
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            background: linear-gradient(135deg, #f5f7ff 0%, #f0e6ff 100%);
-        }
+        .tabs { display: flex; gap: 0; border-bottom: 2px solid #e8e0ff; overflow-x: auto; background: white; padding: 0 12px; }
+        .tab-btn { padding: 16px 20px; background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 600; color: #999; white-space: nowrap; border-bottom: 3px solid transparent; transition: all 0.3s ease; }
+        .tab-btn:hover { color: #667eea; }
+        .tab-btn.active { color: #667eea; border-bottom-color: #667eea; }
         
-        .app-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            color: white;
-            padding: 18px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.25);
-            backdrop-filter: blur(10px);
-        }
+        .app-content { flex: 1; overflow-y: auto; padding: 32px; }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
-        .app-header h1 {
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }
+        .view-section h2 { font-size: 28px; font-weight: 700; margin-bottom: 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
         
-        .header-right {
-            display: flex;
-            gap: 16px;
-            align-items: center;
-        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; color: #2d1b4e; margin-bottom: 8px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; font-size: 14px; background: white; color: #2d1b4e; font-family: inherit; transition: all 0.3s ease; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
         
-        /* TABS */
-        .tabs {
-            display: flex;
-            gap: 0;
-            border-bottom: 2px solid rgba(102, 126, 234, 0.1);
-            overflow-x: auto;
-            padding: 0 12px;
-            background: white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-        }
+        .btn { padding: 12px 20px; border: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); width: 100%; margin-bottom: 24px; padding: 14px 20px; font-size: 15px; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); }
+        .btn-secondary { background: #f0f0f8; color: #667eea; border: 2px solid #e8e0ff; }
+        .btn-secondary:hover { background: #e8e0ff; }
+        .btn-success { background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); color: white; width: 100%; padding: 14px; }
         
-        .tab-btn {
-            padding: 16px 20px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            color: #999;
-            white-space: nowrap;
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 24px; padding: 32px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); }
+        .modal-header { font-size: 24px; font-weight: 700; margin-bottom: 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .modal-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
         
-        .tab-btn:hover {
-            color: #667eea;
-        }
+        .table-container { overflow-x: auto; margin-bottom: 24px; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); }
+        th { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 14px; text-align: right; font-weight: 600; font-size: 13px; }
+        td { padding: 14px; border-bottom: 1px solid #f0e6ff; font-size: 14px; }
+        tr:hover { background: #f9f9ff; }
         
-        .tab-btn.active {
-            color: #667eea;
-            border-bottom-color: #667eea;
-        }
+        .action-btns { display: flex; gap: 8px; }
+        .action-btn { padding: 6px 10px; border: none; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .edit-btn { background: #ffa726; color: white; }
+        .delete-btn { background: #ff6b6b; color: white; }
         
-        /* MAIN CONTENT */
-        .app-content {
-            flex: 1;
-            overflow-y: auto;
-            padding: 32px;
-        }
+        .notification { position: fixed; top: 20px; right: 20px; z-index: 9999; padding: 14px 18px; border-radius: 12px; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .notification-success { background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); color: white; }
+        .notification-error { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white; }
         
-        .view-section {
-            display: none;
-        }
+        .card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); border: 1px solid #f0e6ff; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15); }
         
-        .view-section.active {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .view-section h2 {
-            font-size: 28px;
-            font-weight: 700;
-            margin-bottom: 32px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        
-        /* FORM */
-        .form-group {
-            margin-bottom: 24px;
-        }
-        
-        .form-group label {
-            display: block;
-            font-size: 14px;
-            font-weight: 600;
-            color: #2d1b4e;
-            margin-bottom: 10px;
-            text-transform: capitalize;
-        }
-        
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e8e0ff;
-            border-radius: 12px;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            background: white;
-            color: #2d1b4e;
-            font-family: inherit;
-        }
-        
-        .form-group input:focus,
-        .form-group select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-        
-        /* BUTTONS */
-        .btn {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            white-space: nowrap;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-        }
-        
-        .btn-secondary {
-            background: #f0f0f8;
-            color: #667eea;
-            border: 2px solid #e8e0ff;
-        }
-        
-        .btn-secondary:hover {
-            background: #e8e0ff;
-            transform: translateY(-2px);
-        }
-        
-        .btn-success {
-            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
-            color: white;
-            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
-            width: 100%;
-            padding: 14px 20px;
-            font-size: 16px;
-        }
-        
-        .btn-success:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(78, 205, 196, 0.4);
-        }
-        
-        .btn-danger {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
-            color: white;
-            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
-        }
-        
-        .btn-danger:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
-        }
-        
-        /* CARDS */
-        .card {
-            background: white;
-            border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-            transition: all 0.3s ease;
-            border: 1px solid #f0e6ff;
-        }
-        
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
-        }
-        
-        .card-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: #2d1b4e;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 18px;
-        }
-        
-        .card-info {
-            margin-bottom: 18px;
-        }
-        
-        .card-info div {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 0;
-            font-size: 14px;
-            color: #666;
-        }
-        
-        /* BADGES */
-        .badge {
-            display: inline-block;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-        
-        .badge-ממתין {
-            background: linear-gradient(135deg, #ffd89b 0%, #ff9f5a 100%);
-            color: #8b4513;
-        }
-        
-        .badge-הושלם {
-            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
-            color: #0d5f4f;
-        }
-        
-        /* MODAL */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(3px);
-        }
-        
-        .modal.active {
-            display: flex;
-            animation: slideIn 0.3s ease;
-        }
-        
-        @keyframes slideIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        
-        .modal-content {
-            background: white;
-            border-radius: 24px;
-            padding: 32px;
-            width: 90%;
-            max-width: 500px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-        
-        .modal-header {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 24px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        
-        .modal-footer {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-top: 32px;
-        }
-        
-        /* TABLE */
-        .table-container {
-            overflow-x: auto;
-            margin-bottom: 24px;
-        }
-        
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-        }
-        
-        th {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 14px;
-            text-align: right;
-            font-weight: 600;
-            font-size: 13px;
-        }
-        
-        td {
-            padding: 14px;
-            border-bottom: 1px solid #f0e6ff;
-            font-size: 14px;
-        }
-        
-        tr:hover {
-            background: #f9f9ff;
-        }
-        
-        .action-btns {
-            display: flex;
-            gap: 8px;
-        }
-        
-        .action-btn {
-            padding: 6px 10px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-        }
-        
-        .edit-btn {
-            background: #ffa726;
-            color: white;
-        }
-        
-        .delete-btn {
-            background: #ff6b6b;
-            color: white;
-        }
-        
-        /* NOTIFICATIONS */
-        .notification {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 14px 18px;
-            margin-bottom: 10px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            animation: slideInRight 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 9999;
-        }
-        
-        @keyframes slideInRight {
-            from { transform: translateX(400px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        
-        .notification-success {
-            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
-            color: white;
-        }
-        
-        .notification-error {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
-            color: white;
-        }
-        
-        /* RESPONSIVE */
         @media (max-width: 768px) {
-            .app-header {
-                padding: 14px 16px;
-            }
-            
-            .app-content {
-                padding: 20px;
-            }
-            
-            .modal-content {
-                padding: 24px;
-            }
-            
-            .view-section h2 {
-                font-size: 24px;
-                margin-bottom: 20px;
-            }
-            
-            .card {
-                padding: 16px;
-                margin-bottom: 16px;
-            }
-            
-            .modal-footer {
-                grid-template-columns: 1fr;
-            }
+            .app-header { padding: 14px 16px; }
+            .app-content { padding: 20px; }
+            .modal-content { padding: 24px; }
+            .modal-footer { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-    <div class="app-container" id="appContainer">
+    <div class="app-container">
         <div id="notificationContainer"></div>
         
         <div class="app-header">
             <h1>🚚 מערכת ניהול משלוחי בטון</h1>
         </div>
         
-        <!-- TABS -->
         <div class="tabs">
-            <button class="tab-btn active" id="dashboardTab" onclick="switchView('dashboard')">📊 לוח בקרה</button>
-            <button class="tab-btn" id="deliveriesTab" onclick="switchView('deliveries')">🚚 משלוחים</button>
-            <button class="tab-btn" id="managementTab" onclick="switchView('management')">⚙️ ניהול</button>
+            <button class="tab-btn active" onclick="switchView('dashboard', event)">📊 לוח בקרה</button>
+            <button class="tab-btn" onclick="switchView('deliveries', event)">🚚 משלוחים</button>
+            <button class="tab-btn" onclick="switchView('drivers', event)">👤 נהגים</button>
+            <button class="tab-btn" onclick="switchView('companies', event)">🏢 חברות בטון</button>
+            <button class="tab-btn" onclick="switchView('origins', event)">🏭 מקורות</button>
+            <button class="tab-btn" onclick="switchView('clients', event)">👥 לקוחות</button>
         </div>
         
-        <!-- CONTENT -->
         <div class="app-content">
             <!-- DASHBOARD -->
             <div class="view-section active" id="dashboardView">
@@ -478,45 +101,67 @@
             <!-- DELIVERIES -->
             <div class="view-section" id="deliveriesView">
                 <h2>משלוחים</h2>
-                <button class="btn btn-primary" id="newDeliveryBtn" onclick="openNewDeliveryModal()" style="margin-bottom: 24px; width: 100%; padding: 14px 20px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">➕ משלוח חדש</button>
-                
-                <!-- Search & Filters -->
-                <div style="display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; align-items: stretch;">
-                    <input type="text" id="searchInput" placeholder="🔍 חפש..." style="flex: 1; min-width: 200px; padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; font-size: 14px; background: white; color: #2d1b4e; font-weight: 500; transition: all 0.3s ease;">
-                </div>
-                
+                <button class="btn btn-primary" onclick="openDeliveryModal()">➕ משלוח חדש</button>
+                <input type="text" id="searchInput" placeholder="🔍 חפש..." style="width: 100%; padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; margin-bottom: 24px;">
                 <div id="deliveriesContent"></div>
             </div>
             
-            <!-- MANAGEMENT (Driver Management - Step 1) -->
-            <div class="view-section" id="managementView">
-                <h2>👥 ניהול נהגים</h2>
-                <button class="btn btn-primary" onclick="openAddDriverModal()" style="margin-bottom: 24px; width: 100%; padding: 14px 20px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;">➕ הוסף נהג חדש</button>
-                
+            <!-- DRIVERS -->
+            <div class="view-section" id="driversView">
+                <h2>👤 ניהול נהגים</h2>
+                <button class="btn btn-primary" onclick="openDriverModal()">➕ הוסף נהג</button>
                 <div class="table-container">
-                    <table id="driversTable">
-                        <thead>
-                            <tr>
-                                <th>שם הנהג</th>
-                                <th>טלפון</th>
-                                <th>מספר רכב</th>
-                                <th>פעולות</th>
-                            </tr>
-                        </thead>
-                        <tbody id="driversTableBody">
-                        </tbody>
+                    <table>
+                        <thead><tr><th>שם</th><th>טלפון</th><th>מספר רכב</th><th>פעולות</th></tr></thead>
+                        <tbody id="driversTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- CEMENT COMPANIES -->
+            <div class="view-section" id="companiesView">
+                <h2>🏢 חברות בטון</h2>
+                <button class="btn btn-primary" onclick="openCompanyModal()">➕ הוסף חברה</button>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>שם</th><th>מנהל אישורים</th><th>טלפון</th><th>פעולות</th></tr></thead>
+                        <tbody id="companiesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- ORIGINS -->
+            <div class="view-section" id="originsView">
+                <h2>🏭 מקורות בטון</h2>
+                <button class="btn btn-primary" onclick="openOriginModal()">➕ הוסף מקור</button>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>שם</th><th>חברת בטון</th><th>פעולות</th></tr></thead>
+                        <tbody id="originsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- CLIENTS -->
+            <div class="view-section" id="clientsView">
+                <h2>👥 לקוחות</h2>
+                <button class="btn btn-primary" onclick="openClientModal()">➕ הוסף לקוח</button>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>שם</th><th>חברה</th><th>מקור</th><th>טלפון</th><th>פעולות</th></tr></thead>
+                        <tbody id="clientsTableBody"></tbody>
                     </table>
                 </div>
             </div>
         </div>
     </div>
     
-    <!-- ADD/EDIT DRIVER MODAL -->
+    <!-- DRIVER MODAL -->
     <div class="modal" id="driverModal">
         <div class="modal-content">
-            <div class="modal-header">🚗 הוסף/ערוך נהג</div>
+            <div class="modal-header">🚗 נהג</div>
             <div class="form-group">
-                <label>שם הנהג:</label>
+                <label>שם:</label>
                 <input type="text" id="driverName" placeholder="שם מלא">
             </div>
             <div class="form-group">
@@ -528,23 +173,96 @@
                 <input type="text" id="driverCar" placeholder="12345678" maxlength="8">
             </div>
             <div class="modal-footer">
-                <button class="btn btn-primary" onclick="saveDriver()">💾 שמור</button>
-                <button class="btn btn-secondary" onclick="closeModal('driverModal')">ביטול</button>
+                <button class="btn btn-primary" style="width: 100%;" onclick="saveDriver()">💾 שמור</button>
+                <button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('driverModal')">ביטול</button>
             </div>
         </div>
     </div>
     
-    <!-- NEW DELIVERY MODAL -->
-    <div class="modal" id="newDeliveryModal">
+    <!-- COMPANY MODAL -->
+    <div class="modal" id="companyModal">
+        <div class="modal-content">
+            <div class="modal-header">🏢 חברת בטון</div>
+            <div class="form-group">
+                <label>שם החברה:</label>
+                <input type="text" id="companyName" placeholder="שם">
+            </div>
+            <div class="form-group">
+                <label>מנהל אישורים:</label>
+                <input type="text" id="companyReviewer" placeholder="שם מלא">
+            </div>
+            <div class="form-group">
+                <label>טלפון:</label>
+                <input type="tel" id="companyPhone" placeholder="050xxxxxxx">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" style="width: 100%;" onclick="saveCompany()">💾 שמור</button>
+                <button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('companyModal')">ביטול</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ORIGIN MODAL -->
+    <div class="modal" id="originModal">
+        <div class="modal-content">
+            <div class="modal-header">🏭 מקור בטון</div>
+            <div class="form-group">
+                <label>שם המקור:</label>
+                <input type="text" id="originName" placeholder="שם">
+            </div>
+            <div class="form-group">
+                <label>חברת בטון:</label>
+                <select id="originCompany"></select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" style="width: 100%;" onclick="saveOrigin()">💾 שמור</button>
+                <button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('originModal')">ביטול</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CLIENT MODAL -->
+    <div class="modal" id="clientModal">
+        <div class="modal-content">
+            <div class="modal-header">👥 לקוח</div>
+            <div class="form-group">
+                <label>שם הלקוח:</label>
+                <input type="text" id="clientName" placeholder="שם">
+            </div>
+            <div class="form-group">
+                <label>חברת בטון:</label>
+                <select id="clientCompany" onchange="updateClientOrigins()"></select>
+            </div>
+            <div class="form-group">
+                <label>מקור:</label>
+                <select id="clientOrigin"></select>
+            </div>
+            <div class="form-group">
+                <label>טלפון:</label>
+                <input type="tel" id="clientPhone" placeholder="050xxxxxxx">
+            </div>
+            <div class="form-group">
+                <label>כתובת:</label>
+                <input type="text" id="clientAddress" placeholder="כתובת">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" style="width: 100%;" onclick="saveClient()">💾 שמור</button>
+                <button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('clientModal')">ביטול</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- DELIVERY MODAL -->
+    <div class="modal" id="deliveryModal">
         <div class="modal-content">
             <div class="modal-header">🚚 משלוח חדש</div>
             <div class="form-group">
-                <label>בחר נהג:</label>
-                <select id="driverSelect"></select>
+                <label>נהג:</label>
+                <select id="deliveryDriver"></select>
             </div>
             <div class="form-group">
                 <label>שם לקוח:</label>
-                <input type="text" id="clientName" placeholder="שם לקוח">
+                <input type="text" id="deliveryClientName" placeholder="שם">
             </div>
             <div class="form-group">
                 <label>כתובת:</label>
@@ -552,11 +270,11 @@
             </div>
             <div class="form-group">
                 <label>משקל צפוי (טון):</label>
-                <input type="number" id="assignedWeight" placeholder="0" min="0" step="0.1">
+                <input type="number" id="deliveryWeight" placeholder="0" min="0" step="0.1">
             </div>
             <div class="modal-footer">
-                <button class="btn btn-primary" onclick="createDelivery()">צור</button>
-                <button class="btn btn-secondary" onclick="closeModal('newDeliveryModal')">ביטול</button>
+                <button class="btn btn-primary" style="width: 100%;" onclick="saveDelivery()">צור</button>
+                <button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('deliveryModal')">ביטול</button>
             </div>
         </div>
     </div>
@@ -567,21 +285,19 @@
             <div class="modal-header">✅ השלם משלוח</div>
             <div class="form-group">
                 <label>מספר אישור:</label>
-                <input type="text" id="approvalId" placeholder="מספר אישור">
+                <input type="text" id="completionApprovalId" placeholder="מספר">
             </div>
             <div class="form-group">
                 <label>משקל בפועל (טון):</label>
-                <input type="number" id="actualWeight" placeholder="0" min="0" step="0.1">
+                <input type="number" id="completionActualWeight" placeholder="0" min="0" step="0.1">
             </div>
             <div class="form-group">
-                <label>תמונת אישור:</label>
-                <div style="display: flex; gap: 10px; align-items: center;">
-                    <input type="file" id="approvalImage" accept="image/*" style="flex: 1;">
-                </div>
-                <img id="imagePreview" class="image-preview" style="display:none; margin-top: 12px; max-width: 300px; border-radius: 12px;">
+                <label>תמונה:</label>
+                <input type="file" id="completionImage" accept="image/*">
+                <img id="completionImagePreview" style="display:none; margin-top: 12px; max-width: 300px; border-radius: 12px;">
             </div>
             <div class="modal-footer">
-                <button class="btn btn-success" style="grid-column: 1/3;" onclick="submitDelivery()">✅ השלם</button>
+                <button class="btn btn-success" style="grid-column: 1/3;" onclick="completeDelivery()">✅ השלם</button>
                 <button class="btn btn-secondary" onclick="closeModal('completeDeliveryModal')">ביטול</button>
             </div>
         </div>
@@ -600,92 +316,76 @@
         const db = firebase.firestore();
         const storage = firebase.storage();
 
-        let drivers = [];
-        let currentDeliveryId = null;
+        let drivers = [], companies = [], origins = [], clients = [], deliveries = [];
+        let editingDriverId = null, editingCompanyId = null, editingOriginId = null, editingClientId = null, completingDeliveryId = null;
 
-        // ========== NOTIFICATIONS ==========
+        // NOTIFICATIONS
         function showNotification(message, type = 'success') {
-            const container = document.getElementById('notificationContainer');
-            const notification = document.createElement('div');
-            notification.className = `notification notification-${type}`;
-            notification.innerHTML = `${message}`;
-            
-            container.appendChild(notification);
-            setTimeout(() => notification.remove(), 3000);
+            const n = document.createElement('div');
+            n.className = `notification notification-${type}`;
+            n.textContent = message;
+            document.getElementById('notificationContainer').appendChild(n);
+            setTimeout(() => n.remove(), 3000);
         }
 
-        // ========== MODAL HELPERS ==========
-        function openModal(modalId) {
-            document.getElementById(modalId).classList.add('active');
-        }
+        // MODALS
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.remove('active');
-        }
-
-        // ========== DRIVER MANAGEMENT - STEP 1 ==========
-        
-        // Format car number: "12345678" -> "123-45-678"
+        // FORMATTING
         function formatCarNumber(num) {
-            if (!num) return '';
-            const digits = num.replace(/\D/g, '');
-            return digits.slice(0, 3) + '-' + digits.slice(3, 5) + '-' + digits.slice(5, 8);
+            const d = (num || '').replace(/\D/g, '');
+            return d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5, 8);
         }
+        function parseCarNumber(formatted) { return formatted.replace(/\D/g, '').slice(0, 8); }
 
-        // Parse car number: "123-45-678" -> "12345678"
-        function parseCarNumber(formatted) {
-            return formatted.replace(/\D/g, '').slice(0, 8);
-        }
-
+        // ===== DRIVERS =====
         async function loadDrivers() {
             try {
                 const snap = await db.collection('drivers').get();
                 drivers = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 renderDriversTable();
-                updateDriverSelect();
-            } catch (error) {
-                showNotification('שגיאה בטעינת נהגים: ' + error.message, 'error');
-            }
+                updateDriverDropdowns();
+            } catch (e) { showNotification('שגיאה בטעינת נהגים', 'error'); }
         }
 
         function renderDriversTable() {
             const tbody = document.getElementById('driversTableBody');
-            tbody.innerHTML = drivers.map(driver => `
+            tbody.innerHTML = drivers.map(d => `
                 <tr>
-                    <td>${driver.name}</td>
-                    <td>${driver.phone}</td>
-                    <td>${formatCarNumber(driver.carNumber)}</td>
+                    <td>${d.name}</td>
+                    <td>${d.phone}</td>
+                    <td>${formatCarNumber(d.carNumber)}</td>
                     <td>
                         <div class="action-btns">
-                            <button class="action-btn edit-btn" onclick="openEditDriverModal('${driver.id}')">✏️ ערוך</button>
-                            <button class="action-btn delete-btn" onclick="deleteDriver('${driver.id}')">🗑️ מחק</button>
+                            <button class="action-btn edit-btn" onclick="editDriver('${d.id}')">✏️</button>
+                            <button class="action-btn delete-btn" onclick="deleteDriver('${d.id}')">🗑️</button>
                         </div>
                     </td>
                 </tr>
             `).join('');
         }
 
-        function updateDriverSelect() {
-            const select = document.getElementById('driverSelect');
-            select.innerHTML = `<option value="">בחר נהג</option>` + 
-                drivers.map(d => `<option value="${d.id}">${d.name} (${d.phone}) - ${formatCarNumber(d.carNumber)}</option>`).join('');
+        function updateDriverDropdowns() {
+            const select = document.getElementById('deliveryDriver');
+            select.innerHTML = '<option value="">בחר נהג</option>' + drivers.map(d => `<option value="${d.id}">${d.name} - ${d.phone}</option>`).join('');
         }
 
-        function openAddDriverModal() {
+        function openDriverModal() {
+            editingDriverId = null;
             document.getElementById('driverName').value = '';
             document.getElementById('driverPhone').value = '';
             document.getElementById('driverCar').value = '';
-            document.getElementById('driverModal').dataset.editId = '';
             openModal('driverModal');
         }
 
-        function openEditDriverModal(driverId) {
-            const driver = drivers.find(d => d.id === driverId);
-            if (driver) {
-                document.getElementById('driverName').value = driver.name;
-                document.getElementById('driverPhone').value = driver.phone;
-                document.getElementById('driverCar').value = driver.carNumber;
-                document.getElementById('driverModal').dataset.editId = driverId;
+        function editDriver(id) {
+            const d = drivers.find(x => x.id === id);
+            if (d) {
+                editingDriverId = id;
+                document.getElementById('driverName').value = d.name;
+                document.getElementById('driverPhone').value = d.phone;
+                document.getElementById('driverCar').value = d.carNumber;
                 openModal('driverModal');
             }
         }
@@ -695,224 +395,478 @@
             const phone = document.getElementById('driverPhone').value.trim();
             const carNumber = parseCarNumber(document.getElementById('driverCar').value);
             
-            if (!name || !phone || !carNumber || carNumber.length !== 8) {
+            if (!name || !phone || carNumber.length !== 8) {
                 showNotification('אנא מלא את כל השדות בנכון', 'error');
                 return;
             }
-            
-            const editId = document.getElementById('driverModal').dataset.editId;
-            
+
             try {
-                if (editId) {
-                    // Edit existing
-                    await db.collection('drivers').doc(editId).update({
-                        name, phone, carNumber
-                    });
-                    showNotification('✅ נהג עודכן בהצלחה', 'success');
+                if (editingDriverId) {
+                    await db.collection('drivers').doc(editingDriverId).update({ name, phone, carNumber });
+                    showNotification('✅ נהג עודכן', 'success');
                 } else {
-                    // Add new
-                    await db.collection('drivers').add({
-                        name, phone, carNumber
-                    });
-                    showNotification('✅ נהג נוסף בהצלחה', 'success');
+                    await db.collection('drivers').add({ name, phone, carNumber });
+                    showNotification('✅ נהג נוסף', 'success');
                 }
-                
                 closeModal('driverModal');
                 loadDrivers();
-            } catch (error) {
-                showNotification('שגיאה: ' + error.message, 'error');
-            }
+            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
         }
 
-        async function deleteDriver(driverId) {
-            if (!confirm('האם אתה בטוח שברצונך למחוק את הנהג הזה?')) return;
-            
+        async function deleteDriver(id) {
+            if (!confirm('בטוח שברצונך למחוק?')) return;
             try {
-                await db.collection('drivers').doc(driverId).delete();
-                showNotification('✅ נהג נמחק בהצלחה', 'success');
+                await db.collection('drivers').doc(id).delete();
+                showNotification('✅ נהג נמחק', 'success');
                 loadDrivers();
-            } catch (error) {
-                showNotification('שגיאה: ' + error.message, 'error');
+            } catch (e) { showNotification('שגיאה', 'error'); }
+        }
+
+        // ===== CEMENT COMPANIES =====
+        async function loadCementCompanies() {
+            try {
+                const snap = await db.collection('cementCompanies').get();
+                companies = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderCompaniesTable();
+                updateCompanyDropdowns();
+            } catch (e) { showNotification('שגיאה בטעינת חברות', 'error'); }
+        }
+
+        function renderCompaniesTable() {
+            const tbody = document.getElementById('companiesTableBody');
+            tbody.innerHTML = companies.map(c => `
+                <tr>
+                    <td>${c.name}</td>
+                    <td>${c.reviewer || '-'}</td>
+                    <td>${c.phone || '-'}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn edit-btn" onclick="editCompany('${c.id}')">✏️</button>
+                            <button class="action-btn delete-btn" onclick="deleteCompany('${c.id}')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateCompanyDropdowns() {
+            const html = '<option value="">בחר חברה</option>' + companies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            document.getElementById('originCompany').innerHTML = html;
+            document.getElementById('clientCompany').innerHTML = html;
+        }
+
+        function openCompanyModal() {
+            editingCompanyId = null;
+            document.getElementById('companyName').value = '';
+            document.getElementById('companyReviewer').value = '';
+            document.getElementById('companyPhone').value = '';
+            openModal('companyModal');
+        }
+
+        function editCompany(id) {
+            const c = companies.find(x => x.id === id);
+            if (c) {
+                editingCompanyId = id;
+                document.getElementById('companyName').value = c.name;
+                document.getElementById('companyReviewer').value = c.reviewer || '';
+                document.getElementById('companyPhone').value = c.phone || '';
+                openModal('companyModal');
             }
         }
 
-        // ========== DELIVERY MANAGEMENT (Keep existing workflow) ==========
-        
+        async function saveCompany() {
+            const name = document.getElementById('companyName').value.trim();
+            const reviewer = document.getElementById('companyReviewer').value.trim();
+            const phone = document.getElementById('companyPhone').value.trim();
+            
+            if (!name || !reviewer || !phone) {
+                showNotification('אנא מלא את כל השדות', 'error');
+                return;
+            }
+
+            try {
+                if (editingCompanyId) {
+                    await db.collection('cementCompanies').doc(editingCompanyId).update({ name, reviewer, phone });
+                    showNotification('✅ חברה עודכנה', 'success');
+                } else {
+                    await db.collection('cementCompanies').add({ name, reviewer, phone });
+                    showNotification('✅ חברה נוספה', 'success');
+                }
+                closeModal('companyModal');
+                loadCementCompanies();
+            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
+        }
+
+        async function deleteCompany(id) {
+            if (!confirm('בטוח?')) return;
+            try {
+                await db.collection('cementCompanies').doc(id).delete();
+                showNotification('✅ חברה נמחקה', 'success');
+                loadCementCompanies();
+            } catch (e) { showNotification('שגיאה', 'error'); }
+        }
+
+        // ===== ORIGINS =====
+        async function loadOrigins() {
+            try {
+                const snap = await db.collection('origins').get();
+                origins = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderOriginsTable();
+            } catch (e) { showNotification('שגיאה בטעינת מקורות', 'error'); }
+        }
+
+        function renderOriginsTable() {
+            const tbody = document.getElementById('originsTableBody');
+            tbody.innerHTML = origins.map(o => {
+                const c = companies.find(x => x.id === o.cementCompanyId);
+                return `
+                    <tr>
+                        <td>${o.name}</td>
+                        <td>${c ? c.name : '-'}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn edit-btn" onclick="editOrigin('${o.id}')">✏️</button>
+                                <button class="action-btn delete-btn" onclick="deleteOrigin('${o.id}')">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openOriginModal() {
+            editingOriginId = null;
+            document.getElementById('originName').value = '';
+            document.getElementById('originCompany').value = '';
+            openModal('originModal');
+        }
+
+        function editOrigin(id) {
+            const o = origins.find(x => x.id === id);
+            if (o) {
+                editingOriginId = id;
+                document.getElementById('originName').value = o.name;
+                document.getElementById('originCompany').value = o.cementCompanyId || '';
+                openModal('originModal');
+            }
+        }
+
+        async function saveOrigin() {
+            const name = document.getElementById('originName').value.trim();
+            const cementCompanyId = document.getElementById('originCompany').value;
+            
+            if (!name || !cementCompanyId) {
+                showNotification('אנא מלא את כל השדות', 'error');
+                return;
+            }
+
+            try {
+                if (editingOriginId) {
+                    await db.collection('origins').doc(editingOriginId).update({ name, cementCompanyId });
+                    showNotification('✅ מקור עודכן', 'success');
+                } else {
+                    await db.collection('origins').add({ name, cementCompanyId });
+                    showNotification('✅ מקור נוסף', 'success');
+                }
+                closeModal('originModal');
+                loadOrigins();
+            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
+        }
+
+        async function deleteOrigin(id) {
+            if (!confirm('בטוח?')) return;
+            try {
+                await db.collection('origins').doc(id).delete();
+                showNotification('✅ מקור נמחק', 'success');
+                loadOrigins();
+            } catch (e) { showNotification('שגיאה', 'error'); }
+        }
+
+        // ===== CLIENTS =====
+        async function loadClients() {
+            try {
+                const snap = await db.collection('clients').get();
+                clients = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderClientsTable();
+            } catch (e) { showNotification('שגיאה בטעינת לקוחות', 'error'); }
+        }
+
+        function renderClientsTable() {
+            const tbody = document.getElementById('clientsTableBody');
+            tbody.innerHTML = clients.map(cl => {
+                const c = companies.find(x => x.id === cl.cementCompanyId);
+                const o = origins.find(x => x.id === cl.originId);
+                return `
+                    <tr>
+                        <td>${cl.name}</td>
+                        <td>${c ? c.name : '-'}</td>
+                        <td>${o ? o.name : '-'}</td>
+                        <td>${cl.phone}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn edit-btn" onclick="editClient('${cl.id}')">✏️</button>
+                                <button class="action-btn delete-btn" onclick="deleteClient('${cl.id}')">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openClientModal() {
+            editingClientId = null;
+            document.getElementById('clientName').value = '';
+            document.getElementById('clientCompany').value = '';
+            document.getElementById('clientOrigin').value = '';
+            document.getElementById('clientPhone').value = '';
+            document.getElementById('clientAddress').value = '';
+            openModal('clientModal');
+        }
+
+        function editClient(id) {
+            const cl = clients.find(x => x.id === id);
+            if (cl) {
+                editingClientId = id;
+                document.getElementById('clientName').value = cl.name;
+                document.getElementById('clientCompany').value = cl.cementCompanyId || '';
+                document.getElementById('clientPhone').value = cl.phone || '';
+                document.getElementById('clientAddress').value = cl.address || '';
+                updateClientOrigins();
+                document.getElementById('clientOrigin').value = cl.originId || '';
+                openModal('clientModal');
+            }
+        }
+
+        function updateClientOrigins() {
+            const companyId = document.getElementById('clientCompany').value;
+            const select = document.getElementById('clientOrigin');
+            if (!companyId) {
+                select.innerHTML = '<option value="">בחר מקור</option>';
+                return;
+            }
+            const companyOrigins = origins.filter(o => o.cementCompanyId === companyId);
+            select.innerHTML = '<option value="">בחר מקור</option>' + companyOrigins.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+        }
+
+        async function saveClient() {
+            const name = document.getElementById('clientName').value.trim();
+            const cementCompanyId = document.getElementById('clientCompany').value;
+            const originId = document.getElementById('clientOrigin').value;
+            const phone = document.getElementById('clientPhone').value.trim();
+            const address = document.getElementById('clientAddress').value.trim();
+            
+            if (!name || !cementCompanyId || !originId || !phone) {
+                showNotification('אנא מלא את כל השדות', 'error');
+                return;
+            }
+
+            try {
+                if (editingClientId) {
+                    await db.collection('clients').doc(editingClientId).update({ name, cementCompanyId, originId, phone, address });
+                    showNotification('✅ לקוח עודכן', 'success');
+                } else {
+                    await db.collection('clients').add({ name, cementCompanyId, originId, phone, address });
+                    showNotification('✅ לקוח נוסף', 'success');
+                }
+                closeModal('clientModal');
+                loadClients();
+            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
+        }
+
+        async function deleteClient(id) {
+            if (!confirm('בטוח?')) return;
+            try {
+                await db.collection('clients').doc(id).delete();
+                showNotification('✅ לקוח נמחק', 'success');
+                loadClients();
+            } catch (e) { showNotification('שגיאה', 'error'); }
+        }
+
+        // ===== DELIVERIES =====
         async function loadDeliveries() {
-            const snap = await db.collection('deliveries').get();
-            let deliveries = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            
-            // Apply search
-            const searchValue = document.getElementById('searchInput').value.toLowerCase();
-            deliveries = deliveries.filter(d => 
-                !searchValue || 
-                d.clientName.toLowerCase().includes(searchValue) ||
-                d.driverName.toLowerCase().includes(searchValue)
-            );
-            
+            try {
+                const snap = await db.collection('deliveries').get();
+                let items = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                const search = document.getElementById('searchInput').value.toLowerCase();
+                if (search) {
+                    items = items.filter(d => 
+                        (d.clientName || '').toLowerCase().includes(search) ||
+                        (d.driverName || '').toLowerCase().includes(search)
+                    );
+                }
+                renderDeliveries(items);
+            } catch (e) { showNotification('שגיאה בטעינת משלוחים', 'error'); }
+        }
+
+        function renderDeliveries(items) {
             const content = document.getElementById('deliveriesContent');
-            if (!deliveries.length) {
+            if (!items.length) {
                 content.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">אין משלוחים</p>';
                 return;
             }
-            
-            content.innerHTML = deliveries.map(d => `<div class="card">
-                <div class="card-title">${d.clientName}<span class="badge badge-${d.status.replace(' ', '-')}">${d.status}</span></div>
-                
-                <div class="card-info">
-                    <div>👤 ${d.driverName}</div>
-                    <div>📍 ${d.locationAddress}</div>
-                    <div>⚖️ ${d.assignedWeight} טון</div>
-                    ${d.actualWeight ? `<div>בפועל: ${d.actualWeight} טון</div>` : ''} 
-                    ${d.approvalId ? `<div>אישור: ${d.approvalId}</div>` : ''}
+            content.innerHTML = items.map(d => `
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                        <strong>${d.clientName}</strong>
+                        <span style="background: ${d.completed ? '#4ecdc4' : '#ffa726'}; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px;">${d.completed ? 'הושלם' : 'ממתין'}</span>
+                    </div>
+                    <div style="font-size: 13px; color: #666; line-height: 1.6;">
+                        <div>👤 ${d.driverName || '-'}</div>
+                        <div>📍 ${d.locationAddress || '-'}</div>
+                        <div>⚖️ ${d.assignedWeight || '0'} טון</div>
+                        ${d.actualWeight ? `<div>✓ בפועל: ${d.actualWeight} טון</div>` : ''}
+                        ${d.approvalId ? `<div>✓ אישור: ${d.approvalId}</div>` : ''}
+                    </div>
+                    ${d.approvalImage ? `<img src="${d.approvalImage}" style="width: 100%; max-width: 280px; height: 180px; object-fit: cover; border-radius: 8px; margin: 12px 0;">` : ''}
+                    <div style="display: flex; gap: 10px; margin-top: 12px;">
+                        ${!d.completed ? `<button class="btn btn-primary" style="flex: 1; margin: 0; padding: 10px;" onclick="openCompleteDeliveryModal('${d.id}')">✅ השלם</button>` : ''}
+                        ${d.approvalImage ? `<a href="${d.approvalImage}" download style="flex: 1; padding: 10px; background: #4ecdc4; color: white; border-radius: 8px; text-align: center; text-decoration: none; font-weight: 600;">⬇️</a>` : ''}
+                    </div>
                 </div>
-                
-                ${d.approvalImage ? `<div style="text-align: center; margin-bottom: 12px;">
-                    <img src="${d.approvalImage}" style="width: 100%; max-width: 280px; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; cursor: pointer;" onclick="window.open('${d.approvalImage}', '_blank')">
-                </div>` : ''}
-                
-                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px;">
-                    ${!d.completed ? `<button class="btn btn-primary" onclick="openCompleteModal('${d.id}')" style="flex: 0 0 auto;">✅ השלם</button>` : ''}
-                    ${d.approvalImage ? `<a href="${d.approvalImage}" download="${d.approvalImage.split('/').pop()}" style="padding: 12px 18px; background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); color: white; border-radius: 12px; text-decoration: none; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(78, 205, 196, 0.3); transition: all 0.3s ease;">⬇️ הורד</a>` : ''}
-                    ${!d.completed ? `<button onclick="deleteDelivery('${d.id}')" style="padding: 12px 18px; background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white; border-radius: 12px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3); transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;">🗑️ מחק</button>` : ''}
-                </div>
-            </div>`).join('');
+            `).join('');
         }
 
-        async function openNewDeliveryModal() {
-            await loadDrivers();
-            document.getElementById('clientName').value = '';
+        function openDeliveryModal() {
+            document.getElementById('deliveryDriver').value = '';
+            document.getElementById('deliveryClientName').value = '';
             document.getElementById('deliveryAddress').value = '';
-            document.getElementById('assignedWeight').value = '';
-            openModal('newDeliveryModal');
+            document.getElementById('deliveryWeight').value = '';
+            openModal('deliveryModal');
         }
 
-        async function createDelivery() {
-            const driverId = document.getElementById('driverSelect').value;
-            if (!driverId) { showNotification('בחר נהג', 'error'); return; }
+        async function saveDelivery() {
+            const driverId = document.getElementById('deliveryDriver').value;
+            const clientName = document.getElementById('deliveryClientName').value.trim();
+            const address = document.getElementById('deliveryAddress').value.trim();
+            const weight = parseFloat(document.getElementById('deliveryWeight').value);
             
-            const driver = drivers.find(d => d.id === driverId);
-            await db.collection('deliveries').add({
-                driverEmail: driver.id,
-                driverName: driver.name,
-                clientName: document.getElementById('clientName').value,
-                locationAddress: document.getElementById('deliveryAddress').value,
-                assignedWeight: parseFloat(document.getElementById('assignedWeight').value),
-                status: 'ממתין',
-                completed: false,
-                createdAt: new Date()
-            });
-            showNotification('✅ משלוח נוצר בהצלחה', 'success');
-            closeModal('newDeliveryModal');
-            loadDeliveries();
+            if (!driverId || !clientName || !address || !weight) {
+                showNotification('אנא מלא את כל השדות', 'error');
+                return;
+            }
+
+            try {
+                const driver = drivers.find(d => d.id === driverId);
+                await db.collection('deliveries').add({
+                    driverId: driverId,
+                    driverName: driver.name,
+                    clientName: clientName,
+                    locationAddress: address,
+                    assignedWeight: weight,
+                    status: 'ממתין',
+                    completed: false,
+                    createdAt: new Date()
+                });
+                showNotification('✅ משלוח נוצר', 'success');
+                closeModal('deliveryModal');
+                loadDeliveries();
+            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
         }
 
-        function openCompleteModal(id) {
-            currentDeliveryId = id;
-            document.getElementById('approvalId').value = '';
-            document.getElementById('actualWeight').value = '';
-            document.getElementById('approvalImage').value = '';
-            document.getElementById('imagePreview').style.display = 'none';
+        function openCompleteDeliveryModal(id) {
+            completingDeliveryId = id;
+            document.getElementById('completionApprovalId').value = '';
+            document.getElementById('completionActualWeight').value = '';
+            document.getElementById('completionImage').value = '';
+            document.getElementById('completionImagePreview').style.display = 'none';
             openModal('completeDeliveryModal');
         }
 
-        document.getElementById('approvalImage')?.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
+        document.getElementById('completionImage')?.addEventListener('change', function(e) {
+            if (e.target.files[0]) {
                 const reader = new FileReader();
-                reader.onload = (event) => {
-                    document.getElementById('imagePreview').src = event.target.result;
-                    document.getElementById('imagePreview').style.display = 'block';
+                reader.onload = (evt) => {
+                    document.getElementById('completionImagePreview').src = evt.target.result;
+                    document.getElementById('completionImagePreview').style.display = 'block';
                 };
-                reader.readAsDataURL(file);
+                reader.readAsDataURL(e.target.files[0]);
             }
         });
 
-        async function submitDelivery() {
-            const approvalId = document.getElementById('approvalId').value;
-            const actualWeight = parseFloat(document.getElementById('actualWeight').value);
-            const imageFile = document.getElementById('approvalImage').files[0];
+        async function completeDelivery() {
+            const approvalId = document.getElementById('completionApprovalId').value.trim();
+            const actualWeight = parseFloat(document.getElementById('completionActualWeight').value);
+            const imageFile = document.getElementById('completionImage').files[0];
             
             if (!approvalId || !actualWeight || !imageFile) {
-                showNotification('אנא מלא את כל השדות והעלה תמונה', 'error');
+                showNotification('אנא מלא את כל השדות', 'error');
                 return;
             }
-            
+
             try {
-                // Upload image to Storage
-                const storageRef = storage.ref(`deliveries/${currentDeliveryId}/${Date.now()}_${imageFile.name}`);
+                const storageRef = storage.ref(`deliveries/${completingDeliveryId}/${Date.now()}_${imageFile.name}`);
                 await storageRef.put(imageFile);
                 const imageUrl = await storageRef.getDownloadURL();
                 
-                // Update delivery
-                await db.collection('deliveries').doc(currentDeliveryId).update({
-                    approvalId, actualWeight, approvalImage: imageUrl,
-                    status: 'הושלם', completed: true, completedAt: new Date()
+                await db.collection('deliveries').doc(completingDeliveryId).update({
+                    approvalId: approvalId,
+                    actualWeight: actualWeight,
+                    approvalImage: imageUrl,
+                    status: 'הושלם',
+                    completed: true,
+                    completedAt: new Date()
                 });
                 
-                showNotification('✅ משלוח הושלם בהצלחה', 'success');
+                showNotification('✅ משלוח הושלם', 'success');
                 closeModal('completeDeliveryModal');
                 loadDeliveries();
-            } catch (error) {
-                showNotification('שגיאה: ' + error.message, 'error');
-            }
+            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
         }
 
-        async function deleteDelivery(id) {
-            if (!confirm('האם אתה בטוח?')) return;
-            try {
-                await db.collection('deliveries').doc(id).delete();
-                showNotification('✅ משלוח נמחק', 'success');
-                loadDeliveries();
-            } catch (error) {
-                showNotification('שגיאה: ' + error.message, 'error');
-            }
-        }
-
-        // ========== TAB NAVIGATION ==========
-        function switchView(viewName) {
+        // ===== NAVIGATION =====
+        function switchView(view, event) {
+            event.target.classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                if (b !== event.target) b.classList.remove('active');
+            });
             document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(viewName + 'View').classList.add('active');
-            document.getElementById(viewName + 'Tab').classList.add('active');
+            document.getElementById(view + 'View').classList.add('active');
             
-            if (viewName === 'deliveries') {
-                loadDeliveries();
-                document.getElementById('searchInput').addEventListener('input', loadDeliveries);
-            } else if (viewName === 'management') {
-                loadDrivers();
-            } else if (viewName === 'dashboard') {
-                loadDashboard();
-            }
+            if (view === 'dashboard') loadDashboard();
+            else if (view === 'deliveries') { loadDeliveries(); document.getElementById('searchInput').addEventListener('input', loadDeliveries); }
+            else if (view === 'drivers') loadDrivers();
+            else if (view === 'companies') loadCementCompanies();
+            else if (view === 'origins') loadOrigins();
+            else if (view === 'clients') loadClients();
         }
 
         async function loadDashboard() {
-            const snap = await db.collection('deliveries').get();
-            const deliveries = snap.docs.map(doc => doc.data());
-            const total = deliveries.length;
-            const completed = deliveries.filter(d => d.completed).length;
-            const pending = total - completed;
-            
-            document.getElementById('dashboardContent').innerHTML = `
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
-                    <div class="card" style="text-align: center;">
-                        <div style="font-size: 36px; font-weight: 700; color: #667eea; margin-bottom: 8px;">${total}</div>
-                        <div style="color: #999; font-size: 14px;">סה״כ משלוחים</div>
+            try {
+                const snap = await db.collection('deliveries').get();
+                const items = snap.docs.map(doc => doc.data());
+                const total = items.length;
+                const completed = items.filter(d => d.completed).length;
+                const pending = total - completed;
+                
+                document.getElementById('dashboardContent').innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
+                        <div class="card" style="text-align: center;">
+                            <div style="font-size: 36px; font-weight: 700; color: #667eea; margin-bottom: 8px;">${total}</div>
+                            <div style="color: #999; font-size: 14px;">סה״כ משלוחים</div>
+                        </div>
+                        <div class="card" style="text-align: center;">
+                            <div style="font-size: 36px; font-weight: 700; color: #4ecdc4; margin-bottom: 8px;">${completed}</div>
+                            <div style="color: #999; font-size: 14px;">הושלמו</div>
+                        </div>
+                        <div class="card" style="text-align: center;">
+                            <div style="font-size: 36px; font-weight: 700; color: #ffa726; margin-bottom: 8px;">${pending}</div>
+                            <div style="color: #999; font-size: 14px;">ממתינים</div>
+                        </div>
                     </div>
-                    <div class="card" style="text-align: center;">
-                        <div style="font-size: 36px; font-weight: 700; color: #4ecdc4; margin-bottom: 8px;">${completed}</div>
-                        <div style="color: #999; font-size: 14px;">הושלמו</div>
-                    </div>
-                    <div class="card" style="text-align: center;">
-                        <div style="font-size: 36px; font-weight: 700; color: #ffa726; margin-bottom: 8px;">${pending}</div>
-                        <div style="color: #999; font-size: 14px;">ממתינים</div>
-                    </div>
-                </div>
-            `;
+                `;
+            } catch (e) { showNotification('שגיאה', 'error'); }
         }
 
-        // Initialize
-        loadDashboard();
+        // INITIALIZE
+        async function initialize() {
+            await loadDrivers();
+            await loadCementCompanies();
+            await loadOrigins();
+            await loadClients();
+            await loadDashboard();
+        }
+
+        initialize();
     </script>
 </body>
 </html>
