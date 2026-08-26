@@ -4,11 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>מערכת ניהול משלוחי בטון</title>
-    
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js"></script>
-    
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body { width: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #f5f7ff 0%, #f0e6ff 100%); color: #2d1b4e; }
@@ -59,9 +57,7 @@
 <body>
     <div class="app-container">
         <div id="notificationContainer"></div>
-        
         <div class="app-header"><h1>🚚 מערכת ניהול משלוחי בטון</h1></div>
-        
         <div class="tabs">
             <button class="tab-btn active" onclick="switchView('dashboard', event)">📊 לוח בקרה</button>
             <button class="tab-btn" onclick="switchView('deliveries', event)">🚚 משלוחים</button>
@@ -70,7 +66,6 @@
             <button class="tab-btn" onclick="switchView('origins', event)">🏭 מקורות</button>
             <button class="tab-btn" onclick="switchView('clients', event)">👥 לקוחות</button>
         </div>
-        
         <div class="app-content">
             <div class="view-section active" id="dashboardView"><h2>לוח בקרה</h2><div id="dashboardContent"></div></div>
             <div class="view-section" id="deliveriesView"><h2>משלוחים</h2><button class="btn btn-primary" onclick="openDeliveryModal()">➕ משלוח חדש</button><input type="text" id="searchInput" placeholder="🔍 חפש..." style="width: 100%; padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; margin-bottom: 24px;"><div id="deliveriesContent"></div></div>
@@ -82,61 +77,93 @@
     </div>
     
     <div class="modal" id="driverModal"><div class="modal-content"><div class="modal-header">🚗 נהג</div><div class="form-group"><label>שם:</label><input type="text" id="driverName" placeholder="שם מלא"></div><div class="form-group"><label>טלפון:</label><input type="tel" id="driverPhone" placeholder="050xxxxxxx"></div><div class="form-group"><label>מספר רכב (8 ספרות):</label><input type="text" id="driverCar" placeholder="12345678" maxlength="8"></div><div class="modal-footer"><button class="btn btn-primary" style="width: 100%;" onclick="saveDriver()">💾 שמור</button><button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('driverModal')">ביטול</button></div></div></div>
-    
     <div class="modal" id="companyModal"><div class="modal-content"><div class="modal-header">🏢 חברת בטון</div><div class="form-group"><label>שם החברה:</label><input type="text" id="companyName" placeholder="שם"></div><div class="form-group"><label>מנהל אישורים:</label><input type="text" id="companyReviewer" placeholder="שם מלא"></div><div class="form-group"><label>טלפון:</label><input type="tel" id="companyPhone" placeholder="050xxxxxxx"></div><div class="modal-footer"><button class="btn btn-primary" style="width: 100%;" onclick="saveCompany()">💾 שמור</button><button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('companyModal')">ביטול</button></div></div></div>
-    
     <div class="modal" id="originModal"><div class="modal-content"><div class="modal-header">🏭 מקור בטון</div><div class="form-group"><label>שם המקור:</label><input type="text" id="originName" placeholder="שם"></div><div class="form-group"><label>חברת בטון:</label><select id="originCompany"></select></div><div class="modal-footer"><button class="btn btn-primary" style="width: 100%;" onclick="saveOrigin()">💾 שמור</button><button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('originModal')">ביטול</button></div></div></div>
-    
     <div class="modal" id="clientModal"><div class="modal-content"><div class="modal-header">👥 לקוח</div><div class="form-group"><label>שם הלקוח:</label><input type="text" id="clientName" placeholder="שם"></div><div class="form-group"><label>חברת בטון:</label><select id="clientCompany" onchange="updateClientOrigins()"></select></div><div class="form-group"><label>מקור:</label><select id="clientOrigin"></select></div><div class="form-group"><label>טלפון:</label><input type="tel" id="clientPhone" placeholder="050xxxxxxx"></div><div class="form-group"><label>כתובת:</label><input type="text" id="clientAddress" placeholder="כתובת"></div><div class="modal-footer"><button class="btn btn-primary" style="width: 100%;" onclick="saveClient()">💾 שמור</button><button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('clientModal')">ביטול</button></div></div></div>
-    
     <div class="modal" id="deliveryModal"><div class="modal-content"><div class="modal-header">🚚 משלוח חדש</div><div class="form-group"><label>נהג:</label><select id="deliveryDriver"></select></div><div class="form-group"><label>חברת בטון:</label><select id="deliveryCompany" onchange="updateDeliveryOrigins()"></select></div><div class="form-group"><label>מקור בטון:</label><select id="deliveryOrigin" onchange="updateDeliveryClients()"></select></div><div class="form-group"><label>לקוח:</label><select id="deliveryClient"></select></div><div class="modal-footer"><button class="btn btn-primary" style="width: 100%;" onclick="saveDelivery()">צור</button><button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('deliveryModal')">ביטול</button></div></div></div>
-    
     <div class="modal" id="completeDeliveryModal"><div class="modal-content"><div class="modal-header">✅ השלם משלוח</div><div class="form-group"><label>מספר אישור:</label><input type="text" id="completionApprovalId" placeholder="מספר"></div><div class="form-group"><label>משקל בפועל (טון):</label><input type="number" id="completionActualWeight" placeholder="0" min="0" step="0.1"></div><div class="form-group"><label>תמונה:</label><input type="file" id="completionImage" accept="image/*"><img id="completionImagePreview" style="display:none; margin-top: 12px; max-width: 300px; border-radius: 12px;"></div><div class="modal-footer"><button class="btn btn-success" style="grid-column: 1/3;" onclick="completeDelivery()">✅ השלם</button><button class="btn btn-secondary" onclick="closeModal('completeDeliveryModal')">ביטול</button></div></div></div>
 
     <script>
-        const firebaseConfig = { apiKey: "AIzaSyBL87Jzod19uVYq89d7YQ8pYIfEvPvNifM", authDomain: "truckdeliverymanagemen.firebaseapp.com", projectId: "truckdeliverymanagemen", messagingSenderId: "1013982962311", appId: "1:1013982962311:web:1ea59e64cdf15f3c390e22" };
+        // INITIALIZE FIREBASE & GLOBAL VARIABLES
+        var firebaseConfig = {
+            apiKey: "AIzaSyBL87Jzod19uVYq89d7YQ8pYIfEvPvNifM",
+            authDomain: "truckdeliverymanagemen.firebaseapp.com",
+            projectId: "truckdeliverymanagemen",
+            messagingSenderId: "1013982962311",
+            appId: "1:1013982962311:web:1ea59e64cdf15f3c390e22"
+        };
+
         firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-        const storage = firebase.storage();
+        var db = firebase.firestore();
+        var storage = firebase.storage();
 
-        let drivers = [], companies = [], origins = [], clients = [], deliveries = [];
-        let editingDriverId = null, editingCompanyId = null, editingOriginId = null, editingClientId = null, completingDeliveryId = null;
+        // GLOBAL DATA ARRAYS
+        var drivers = [];
+        var companies = [];
+        var origins = [];
+        var clients = [];
+        var deliveries = [];
 
-        function showNotification(message, type = 'success') {
-            const n = document.createElement('div');
-            n.className = `notification notification-${type}`;
+        // EDITING STATES
+        var editingDriverId = null;
+        var editingCompanyId = null;
+        var editingOriginId = null;
+        var editingClientId = null;
+        var completingDeliveryId = null;
+
+        // UTILITY FUNCTIONS
+        function showNotification(message, type) {
+            if (!type) type = 'success';
+            var n = document.createElement('div');
+            n.className = 'notification notification-' + type;
             n.textContent = message;
             document.getElementById('notificationContainer').appendChild(n);
-            setTimeout(() => n.remove(), 3000);
+            setTimeout(function() { n.remove(); }, 3000);
         }
 
-        function openModal(id) { document.getElementById(id).classList.add('active'); }
-        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
 
         function formatCarNumber(num) {
-            const d = (num || '').replace(/\D/g, '');
+            var d = (num || '').replace(/\D/g, '');
             return d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5, 8);
         }
-        function parseCarNumber(formatted) { return formatted.replace(/\D/g, '').slice(0, 8); }
+
+        function parseCarNumber(formatted) {
+            return formatted.replace(/\D/g, '').slice(0, 8);
+        }
 
         // DRIVERS
-        async function loadDrivers() {
-            try {
-                const snap = await db.collection('drivers').get();
-                drivers = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        function loadDrivers() {
+            db.collection('drivers').get().then(function(snap) {
+                drivers = [];
+                snap.forEach(function(doc) {
+                    drivers.push(Object.assign({ id: doc.id }, doc.data()));
+                });
                 renderDriversTable();
                 updateDriverDropdowns();
-            } catch (e) { showNotification('שגיאה בטעינת נהגים', 'error'); }
+            }).catch(function(e) {
+                showNotification('שגיאה בטעינת נהגים', 'error');
+            });
         }
 
         function renderDriversTable() {
-            const tbody = document.getElementById('driversTableBody');
-            tbody.innerHTML = drivers.map(d => `<tr><td>${d.name}</td><td>${d.phone}</td><td>${formatCarNumber(d.carNumber)}</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editDriver('${d.id}')">✏️</button><button class="action-btn delete-btn" onclick="deleteDriver('${d.id}')">🗑️</button></div></td></tr>`).join('');
+            var tbody = document.getElementById('driversTableBody');
+            tbody.innerHTML = drivers.map(function(d) {
+                return '<tr><td>' + d.name + '</td><td>' + d.phone + '</td><td>' + formatCarNumber(d.carNumber) + '</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editDriver(\'' + d.id + '\')">✏️</button><button class="action-btn delete-btn" onclick="deleteDriver(\'' + d.id + '\')">🗑️</button></div></td></tr>';
+            }).join('');
         }
 
         function updateDriverDropdowns() {
-            const select = document.getElementById('deliveryDriver');
-            select.innerHTML = '<option value="">בחר נהג</option>' + drivers.map(d => `<option value="${d.id}">${d.name} - ${d.phone}</option>`).join('');
+            var select = document.getElementById('deliveryDriver');
+            select.innerHTML = '<option value="">בחר נהג</option>' + drivers.map(function(d) {
+                return '<option value="' + d.id + '">' + d.name + ' - ' + d.phone + '</option>';
+            }).join('');
         }
 
         function openDriverModal() {
@@ -148,7 +175,7 @@
         }
 
         function editDriver(id) {
-            const d = drivers.find(x => x.id === id);
+            var d = drivers.find(function(x) { return x.id === id; });
             if (d) {
                 editingDriverId = id;
                 document.getElementById('driverName').value = d.name;
@@ -158,55 +185,70 @@
             }
         }
 
-        async function saveDriver() {
-            const name = document.getElementById('driverName').value.trim();
-            const phone = document.getElementById('driverPhone').value.trim();
-            const carNumber = parseCarNumber(document.getElementById('driverCar').value);
+        function saveDriver() {
+            var name = document.getElementById('driverName').value.trim();
+            var phone = document.getElementById('driverPhone').value.trim();
+            var carNumber = parseCarNumber(document.getElementById('driverCar').value);
             
             if (!name || !phone || carNumber.length !== 8) {
                 showNotification('אנא מלא את כל השדות בנכון', 'error');
                 return;
             }
 
-            try {
-                if (editingDriverId) {
-                    await db.collection('drivers').doc(editingDriverId).update({ name, phone, carNumber });
+            if (editingDriverId) {
+                db.collection('drivers').doc(editingDriverId).update({ name: name, phone: phone, carNumber: carNumber }).then(function() {
                     showNotification('✅ נהג עודכן', 'success');
-                } else {
-                    await db.collection('drivers').add({ name, phone, carNumber });
+                    closeModal('driverModal');
+                    loadDrivers();
+                }).catch(function(e) {
+                    showNotification('שגיאה: ' + e.message, 'error');
+                });
+            } else {
+                db.collection('drivers').add({ name: name, phone: phone, carNumber: carNumber }).then(function() {
                     showNotification('✅ נהג נוסף', 'success');
-                }
-                closeModal('driverModal');
-                loadDrivers();
-            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
+                    closeModal('driverModal');
+                    loadDrivers();
+                }).catch(function(e) {
+                    showNotification('שגיאה: ' + e.message, 'error');
+                });
+            }
         }
 
-        async function deleteDriver(id) {
+        function deleteDriver(id) {
             if (!confirm('בטוח שברצונך למחוק?')) return;
-            try {
-                await db.collection('drivers').doc(id).delete();
+            db.collection('drivers').doc(id).delete().then(function() {
                 showNotification('✅ נהג נמחק', 'success');
                 loadDrivers();
-            } catch (e) { showNotification('שגיאה', 'error'); }
+            }).catch(function(e) {
+                showNotification('שגיאה', 'error');
+            });
         }
 
         // CEMENT COMPANIES
-        async function loadCementCompanies() {
-            try {
-                const snap = await db.collection('cementCompanies').get();
-                companies = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        function loadCementCompanies() {
+            db.collection('cementCompanies').get().then(function(snap) {
+                companies = [];
+                snap.forEach(function(doc) {
+                    companies.push(Object.assign({ id: doc.id }, doc.data()));
+                });
                 renderCompaniesTable();
                 updateCompanyDropdowns();
-            } catch (e) { showNotification('שגיאה בטעינת חברות', 'error'); }
+            }).catch(function(e) {
+                showNotification('שגיאה בטעינת חברות', 'error');
+            });
         }
 
         function renderCompaniesTable() {
-            const tbody = document.getElementById('companiesTableBody');
-            tbody.innerHTML = companies.map(c => `<tr><td>${c.name}</td><td>${c.reviewer || '-'}</td><td>${c.phone || '-'}</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editCompany('${c.id}')">✏️</button><button class="action-btn delete-btn" onclick="deleteCompany('${c.id}')">🗑️</button></div></td></tr>`).join('');
+            var tbody = document.getElementById('companiesTableBody');
+            tbody.innerHTML = companies.map(function(c) {
+                return '<tr><td>' + c.name + '</td><td>' + (c.reviewer || '-') + '</td><td>' + (c.phone || '-') + '</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editCompany(\'' + c.id + '\')">✏️</button><button class="action-btn delete-btn" onclick="deleteCompany(\'' + c.id + '\')">🗑️</button></div></td></tr>';
+            }).join('');
         }
 
         function updateCompanyDropdowns() {
-            const html = '<option value="">בחר חברה</option>' + companies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            var html = '<option value="">בחר חברה</option>' + companies.map(function(c) {
+                return '<option value="' + c.id + '">' + c.name + '</option>';
+            }).join('');
             document.getElementById('originCompany').innerHTML = html;
             document.getElementById('clientCompany').innerHTML = html;
             document.getElementById('deliveryCompany').innerHTML = html;
@@ -221,7 +263,7 @@
         }
 
         function editCompany(id) {
-            const c = companies.find(x => x.id === id);
+            var c = companies.find(function(x) { return x.id === id; });
             if (c) {
                 editingCompanyId = id;
                 document.getElementById('companyName').value = c.name;
@@ -231,52 +273,63 @@
             }
         }
 
-        async function saveCompany() {
-            const name = document.getElementById('companyName').value.trim();
-            const reviewer = document.getElementById('companyReviewer').value.trim();
-            const phone = document.getElementById('companyPhone').value.trim();
+        function saveCompany() {
+            var name = document.getElementById('companyName').value.trim();
+            var reviewer = document.getElementById('companyReviewer').value.trim();
+            var phone = document.getElementById('companyPhone').value.trim();
             
             if (!name || !reviewer || !phone) {
                 showNotification('אנא מלא את כל השדות', 'error');
                 return;
             }
 
-            try {
-                if (editingCompanyId) {
-                    await db.collection('cementCompanies').doc(editingCompanyId).update({ name, reviewer, phone });
+            if (editingCompanyId) {
+                db.collection('cementCompanies').doc(editingCompanyId).update({ name: name, reviewer: reviewer, phone: phone }).then(function() {
                     showNotification('✅ חברה עודכנה', 'success');
-                } else {
-                    await db.collection('cementCompanies').add({ name, reviewer, phone });
+                    closeModal('companyModal');
+                    loadCementCompanies();
+                }).catch(function(e) {
+                    showNotification('שגיאה: ' + e.message, 'error');
+                });
+            } else {
+                db.collection('cementCompanies').add({ name: name, reviewer: reviewer, phone: phone }).then(function() {
                     showNotification('✅ חברה נוספה', 'success');
-                }
-                closeModal('companyModal');
-                loadCementCompanies();
-            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
+                    closeModal('companyModal');
+                    loadCementCompanies();
+                }).catch(function(e) {
+                    showNotification('שגיאה: ' + e.message, 'error');
+                });
+            }
         }
 
-        async function deleteCompany(id) {
+        function deleteCompany(id) {
             if (!confirm('בטוח?')) return;
-            try {
-                await db.collection('cementCompanies').doc(id).delete();
+            db.collection('cementCompanies').doc(id).delete().then(function() {
                 showNotification('✅ חברה נמחקה', 'success');
                 loadCementCompanies();
-            } catch (e) { showNotification('שגיאה', 'error'); }
+            }).catch(function(e) {
+                showNotification('שגיאה', 'error');
+            });
         }
 
         // ORIGINS
-        async function loadOrigins() {
-            try {
-                const snap = await db.collection('origins').get();
-                origins = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        function loadOrigins() {
+            db.collection('origins').get().then(function(snap) {
+                origins = [];
+                snap.forEach(function(doc) {
+                    origins.push(Object.assign({ id: doc.id }, doc.data()));
+                });
                 renderOriginsTable();
-            } catch (e) { showNotification('שגיאה בטעינת מקורות', 'error'); }
+            }).catch(function(e) {
+                showNotification('שגיאה בטעינת מקורות', 'error');
+            });
         }
 
         function renderOriginsTable() {
-            const tbody = document.getElementById('originsTableBody');
-            tbody.innerHTML = origins.map(o => {
-                const c = companies.find(x => x.id === o.cementCompanyId);
-                return `<tr><td>${o.name}</td><td>${c ? c.name : '-'}</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editOrigin('${o.id}')">✏️</button><button class="action-btn delete-btn" onclick="deleteOrigin('${o.id}')">🗑️</button></div></td></tr>`;
+            var tbody = document.getElementById('originsTableBody');
+            tbody.innerHTML = origins.map(function(o) {
+                var c = companies.find(function(x) { return x.id === o.cementCompanyId; });
+                return '<tr><td>' + o.name + '</td><td>' + (c ? c.name : '-') + '</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editOrigin(\'' + o.id + '\')">✏️</button><button class="action-btn delete-btn" onclick="deleteOrigin(\'' + o.id + '\')">🗑️</button></div></td></tr>';
             }).join('');
         }
 
@@ -288,7 +341,7 @@
         }
 
         function editOrigin(id) {
-            const o = origins.find(x => x.id === id);
+            var o = origins.find(function(x) { return x.id === id; });
             if (o) {
                 editingOriginId = id;
                 document.getElementById('originName').value = o.name;
@@ -297,52 +350,63 @@
             }
         }
 
-        async function saveOrigin() {
-            const name = document.getElementById('originName').value.trim();
-            const cementCompanyId = document.getElementById('originCompany').value;
+        function saveOrigin() {
+            var name = document.getElementById('originName').value.trim();
+            var cementCompanyId = document.getElementById('originCompany').value;
             
             if (!name || !cementCompanyId) {
                 showNotification('אנא מלא את כל השדות', 'error');
                 return;
             }
 
-            try {
-                if (editingOriginId) {
-                    await db.collection('origins').doc(editingOriginId).update({ name, cementCompanyId });
+            if (editingOriginId) {
+                db.collection('origins').doc(editingOriginId).update({ name: name, cementCompanyId: cementCompanyId }).then(function() {
                     showNotification('✅ מקור עודכן', 'success');
-                } else {
-                    await db.collection('origins').add({ name, cementCompanyId });
+                    closeModal('originModal');
+                    loadOrigins();
+                }).catch(function(e) {
+                    showNotification('שגיאה: ' + e.message, 'error');
+                });
+            } else {
+                db.collection('origins').add({ name: name, cementCompanyId: cementCompanyId }).then(function() {
                     showNotification('✅ מקור נוסף', 'success');
-                }
-                closeModal('originModal');
-                loadOrigins();
-            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
+                    closeModal('originModal');
+                    loadOrigins();
+                }).catch(function(e) {
+                    showNotification('שגיאה: ' + e.message, 'error');
+                });
+            }
         }
 
-        async function deleteOrigin(id) {
+        function deleteOrigin(id) {
             if (!confirm('בטוח?')) return;
-            try {
-                await db.collection('origins').doc(id).delete();
+            db.collection('origins').doc(id).delete().then(function() {
                 showNotification('✅ מקור נמחק', 'success');
                 loadOrigins();
-            } catch (e) { showNotification('שגיאה', 'error'); }
+            }).catch(function(e) {
+                showNotification('שגיאה', 'error');
+            });
         }
 
         // CLIENTS
-        async function loadClients() {
-            try {
-                const snap = await db.collection('clients').get();
-                clients = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        function loadClients() {
+            db.collection('clients').get().then(function(snap) {
+                clients = [];
+                snap.forEach(function(doc) {
+                    clients.push(Object.assign({ id: doc.id }, doc.data()));
+                });
                 renderClientsTable();
-            } catch (e) { showNotification('שגיאה בטעינת לקוחות', 'error'); }
+            }).catch(function(e) {
+                showNotification('שגיאה בטעינת לקוחות', 'error');
+            });
         }
 
         function renderClientsTable() {
-            const tbody = document.getElementById('clientsTableBody');
-            tbody.innerHTML = clients.map(cl => {
-                const c = companies.find(x => x.id === cl.cementCompanyId);
-                const o = origins.find(x => x.id === cl.originId);
-                return `<tr><td>${cl.name}</td><td>${c ? c.name : '-'}</td><td>${o ? o.name : '-'}</td><td>${cl.phone}</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editClient('${cl.id}')">✏️</button><button class="action-btn delete-btn" onclick="deleteClient('${cl.id}')">🗑️</button></div></td></tr>`;
+            var tbody = document.getElementById('clientsTableBody');
+            tbody.innerHTML = clients.map(function(cl) {
+                var c = companies.find(function(x) { return x.id === cl.cementCompanyId; });
+                var o = origins.find(function(x) { return x.id === cl.originId; });
+                return '<tr><td>' + cl.name + '</td><td>' + (c ? c.name : '-') + '</td><td>' + (o ? o.name : '-') + '</td><td>' + cl.phone + '</td><td><div class="action-btns"><button class="action-btn edit-btn" onclick="editClient(\'' + cl.id + '\')">✏️</button><button class="action-btn delete-btn" onclick="deleteClient(\'' + cl.id + '\')">🗑️</button></div></td></tr>';
             }).join('');
         }
 
@@ -357,7 +421,7 @@
         }
 
         function editClient(id) {
-            const cl = clients.find(x => x.id === id);
+            var cl = clients.find(function(x) { return x.id === id; });
             if (cl) {
                 editingClientId = id;
                 document.getElementById('clientName').value = cl.name;
@@ -371,96 +435,88 @@
         }
 
         function updateClientOrigins() {
-            const companyId = document.getElementById('clientCompany').value;
-            const select = document.getElementById('clientOrigin');
+            var companyId = document.getElementById('clientCompany').value;
+            var select = document.getElementById('clientOrigin');
             if (!companyId) {
                 select.innerHTML = '<option value="">בחר מקור</option>';
                 return;
             }
-            const companyOrigins = origins.filter(o => o.cementCompanyId === companyId);
-            select.innerHTML = '<option value="">בחר מקור</option>' + companyOrigins.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+            var companyOrigins = origins.filter(function(o) { return o.cementCompanyId === companyId; });
+            select.innerHTML = '<option value="">בחר מקור</option>' + companyOrigins.map(function(o) {
+                return '<option value="' + o.id + '">' + o.name + '</option>';
+            }).join('');
         }
 
-        async function saveClient() {
-            const name = document.getElementById('clientName').value.trim();
-            const cementCompanyId = document.getElementById('clientCompany').value;
-            const originId = document.getElementById('clientOrigin').value;
-            const phone = document.getElementById('clientPhone').value.trim();
-            const address = document.getElementById('clientAddress').value.trim();
+        function saveClient() {
+            var name = document.getElementById('clientName').value.trim();
+            var cementCompanyId = document.getElementById('clientCompany').value;
+            var originId = document.getElementById('clientOrigin').value;
+            var phone = document.getElementById('clientPhone').value.trim();
+            var address = document.getElementById('clientAddress').value.trim();
             
             if (!name || !cementCompanyId || !originId || !phone) {
                 showNotification('אנא מלא את כל השדות', 'error');
                 return;
             }
 
-            try {
-                if (editingClientId) {
-                    await db.collection('clients').doc(editingClientId).update({ name, cementCompanyId, originId, phone, address });
+            if (editingClientId) {
+                db.collection('clients').doc(editingClientId).update({ name: name, cementCompanyId: cementCompanyId, originId: originId, phone: phone, address: address }).then(function() {
                     showNotification('✅ לקוח עודכן', 'success');
-                } else {
-                    await db.collection('clients').add({ name, cementCompanyId, originId, phone, address });
+                    closeModal('clientModal');
+                    loadClients();
+                }).catch(function(e) {
+                    showNotification('שגיאה: ' + e.message, 'error');
+                });
+            } else {
+                db.collection('clients').add({ name: name, cementCompanyId: cementCompanyId, originId: originId, phone: phone, address: address }).then(function() {
                     showNotification('✅ לקוח נוסף', 'success');
-                }
-                closeModal('clientModal');
-                loadClients();
-            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
+                    closeModal('clientModal');
+                    loadClients();
+                }).catch(function(e) {
+                    showNotification('שגיאה: ' + e.message, 'error');
+                });
+            }
         }
 
-        async function deleteClient(id) {
+        function deleteClient(id) {
             if (!confirm('בטוח?')) return;
-            try {
-                await db.collection('clients').doc(id).delete();
+            db.collection('clients').doc(id).delete().then(function() {
                 showNotification('✅ לקוח נמחק', 'success');
                 loadClients();
-            } catch (e) { showNotification('שגיאה', 'error'); }
+            }).catch(function(e) {
+                showNotification('שגיאה', 'error');
+            });
         }
 
         // DELIVERIES
-        async function loadDeliveries() {
-            try {
-                const snap = await db.collection('deliveries').get();
-                let items = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                const search = document.getElementById('searchInput').value.toLowerCase();
+        function loadDeliveries() {
+            db.collection('deliveries').get().then(function(snap) {
+                var items = [];
+                snap.forEach(function(doc) {
+                    items.push(Object.assign({ id: doc.id }, doc.data()));
+                });
+                var search = document.getElementById('searchInput').value.toLowerCase();
                 if (search) {
-                    items = items.filter(d => 
-                        (d.clientName || '').toLowerCase().includes(search) ||
-                        (d.driverName || '').toLowerCase().includes(search)
-                    );
+                    items = items.filter(function(d) {
+                        return (d.clientName || '').toLowerCase().includes(search) || (d.driverName || '').toLowerCase().includes(search);
+                    });
                 }
                 renderDeliveries(items);
-            } catch (e) { showNotification('שגיאה בטעינת משלוחים', 'error'); }
+            }).catch(function(e) {
+                showNotification('שגיאה בטעינת משלוחים', 'error');
+            });
         }
 
         function renderDeliveries(items) {
-            const content = document.getElementById('deliveriesContent');
+            var content = document.getElementById('deliveriesContent');
             if (!items.length) {
                 content.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">אין משלוחים</p>';
                 return;
             }
-            content.innerHTML = items.map(d => {
-                const company = companies.find(c => c.id === d.cementCompanyId);
-                const origin = origins.find(o => o.id === d.originId);
-                return `
-                    <div class="card">
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-                            <strong>${d.clientName}</strong>
-                            <span style="background: ${d.completed ? '#4ecdc4' : '#ffa726'}; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px;">${d.completed ? 'הושלם' : 'ממתין'}</span>
-                        </div>
-                        <div style="font-size: 13px; color: #666; line-height: 1.8;">
-                            <div>👤 ${d.driverName || '-'} ${d.driverPhone ? `(${d.driverPhone})` : ''}</div>
-                            <div>🏢 ${company ? company.name : '-'}</div>
-                            <div>🏭 ${origin ? origin.name : '-'}</div>
-                            <div>📍 ${d.locationAddress || '-'}</div>
-                            ${d.approvalId ? `<div style="margin-top: 8px; color: #4ecdc4; font-weight: 600;">✓ אישור: ${d.approvalId}</div>` : ''}
-                            ${d.actualWeight ? `<div>✓ משקל בפועל: ${d.actualWeight} טון</div>` : ''}
-                        </div>
-                        ${d.approvalImage ? `<img src="${d.approvalImage}" style="width: 100%; max-width: 280px; height: 180px; object-fit: cover; border-radius: 8px; margin: 12px 0;">` : ''}
-                        <div style="display: flex; gap: 10px; margin-top: 12px;">
-                            ${!d.completed ? `<button class="btn btn-primary" style="flex: 1; margin: 0; padding: 10px;" onclick="openCompleteDeliveryModal('${d.id}')">✅ השלם</button>` : ''}
-                            ${d.approvalImage ? `<a href="${d.approvalImage}" download style="flex: 1; padding: 10px; background: #4ecdc4; color: white; border-radius: 8px; text-align: center; text-decoration: none; font-weight: 600;">⬇️</a>` : ''}
-                        </div>
-                    </div>
-                `;
+            content.innerHTML = items.map(function(d) {
+                var company = companies.find(function(c) { return c.id === d.cementCompanyId; });
+                var origin = origins.find(function(o) { return o.id === d.originId; });
+                return '<div class="card"><div style="display: flex; justify-content: space-between; margin-bottom: 12px;"><strong>' + d.clientName + '</strong><span style="background: ' + (d.completed ? '#4ecdc4' : '#ffa726') + '; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px;">' + (d.completed ? 'הושלם' : 'ממתין') + '</span></div><div style="font-size: 13px; color: #666; line-height: 1.8;"><div>👤 ' + (d.driverName || '-') + ' ' + (d.driverPhone ? '(' + d.driverPhone + ')' : '') + '</div><div>🏢 ' + (company ? company.name : '-') + '</div><div>🏭 ' + (origin ? origin.name : '-') + '</div><div>📍 ' + (d.locationAddress || '-') + '</div>' + (d.approvalId ? '<div style="margin-top: 8px; color: #4ecdc4; font-weight: 600;">✓ אישור: ' + d.approvalId + '</div>' : '') + (d.actualWeight ? '<div>✓ משקל בפועל: ' + d.actualWeight + ' טון</div>' : '') + '</div>' + (d.approvalImage ? '<img src="' + d.approvalImage + '" style="width: 100%; max-width: 280px; height: 180px; object-fit: cover; border-radius: 8px; margin: 12px 0;">' : '') + '<div style="display: flex; gap: 10px; margin-top: 12px;">' + (!d.completed ? '<button class="btn btn-primary" style="flex: 1; margin: 0; padding: 10px;" onclick="openCompleteDeliveryModal(\'' + d.id + '\')">✅ השלם</button>' : '') + (d.approvalImage ? '<a href="' + d.approvalImage + '" download style="flex: 1; padding: 10px; background: #4ecdc4; color: white; border-radius: 8px; text-align: center; text-decoration: none; font-weight: 600;">⬇️</a>' : '') + '</div></div>';
             }).join('');
         }
 
@@ -473,8 +529,8 @@
         }
 
         function updateDeliveryOrigins() {
-            const companyId = document.getElementById('deliveryCompany').value;
-            const select = document.getElementById('deliveryOrigin');
+            var companyId = document.getElementById('deliveryCompany').value;
+            var select = document.getElementById('deliveryOrigin');
             document.getElementById('deliveryClient').innerHTML = '<option value="">בחר לקוח</option>';
             
             if (!companyId) {
@@ -482,54 +538,59 @@
                 return;
             }
             
-            const companyOrigins = origins.filter(o => o.cementCompanyId === companyId);
-            select.innerHTML = '<option value="">בחר מקור</option>' + companyOrigins.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+            var companyOrigins = origins.filter(function(o) { return o.cementCompanyId === companyId; });
+            select.innerHTML = '<option value="">בחר מקור</option>' + companyOrigins.map(function(o) {
+                return '<option value="' + o.id + '">' + o.name + '</option>';
+            }).join('');
         }
 
         function updateDeliveryClients() {
-            const companyId = document.getElementById('deliveryCompany').value;
-            const originId = document.getElementById('deliveryOrigin').value;
-            const select = document.getElementById('deliveryClient');
+            var companyId = document.getElementById('deliveryCompany').value;
+            var originId = document.getElementById('deliveryOrigin').value;
+            var select = document.getElementById('deliveryClient');
             
             if (!originId) {
                 select.innerHTML = '<option value="">בחר לקוח</option>';
                 return;
             }
             
-            const filteredClients = clients.filter(c => c.cementCompanyId === companyId && c.originId === originId);
-            select.innerHTML = '<option value="">בחר לקוח</option>' + filteredClients.map(c => `<option value="${c.id}">${c.name} - ${c.phone}</option>`).join('');
+            var filteredClients = clients.filter(function(c) { return c.cementCompanyId === companyId && c.originId === originId; });
+            select.innerHTML = '<option value="">בחר לקוח</option>' + filteredClients.map(function(c) {
+                return '<option value="' + c.id + '">' + c.name + ' - ' + c.phone + '</option>';
+            }).join('');
         }
 
-        async function saveDelivery() {
-            const driverId = document.getElementById('deliveryDriver').value;
-            const clientId = document.getElementById('deliveryClient').value;
+        function saveDelivery() {
+            var driverId = document.getElementById('deliveryDriver').value;
+            var clientId = document.getElementById('deliveryClient').value;
             
             if (!driverId || !clientId) {
                 showNotification('אנא בחר נהג ולקוח', 'error');
                 return;
             }
 
-            try {
-                const driver = drivers.find(d => d.id === driverId);
-                const client = clients.find(c => c.id === clientId);
-                
-                await db.collection('deliveries').add({
-                    driverId: driverId,
-                    driverName: driver.name,
-                    driverPhone: driver.phone,
-                    clientId: clientId,
-                    clientName: client.name,
-                    locationAddress: client.address,
-                    cementCompanyId: client.cementCompanyId,
-                    originId: client.originId,
-                    status: 'ממתין',
-                    completed: false,
-                    createdAt: new Date()
-                });
+            var driver = drivers.find(function(d) { return d.id === driverId; });
+            var client = clients.find(function(c) { return c.id === clientId; });
+            
+            db.collection('deliveries').add({
+                driverId: driverId,
+                driverName: driver.name,
+                driverPhone: driver.phone,
+                clientId: clientId,
+                clientName: client.name,
+                locationAddress: client.address,
+                cementCompanyId: client.cementCompanyId,
+                originId: client.originId,
+                status: 'ממתין',
+                completed: false,
+                createdAt: new Date()
+            }).then(function() {
                 showNotification('✅ משלוח נוצר', 'success');
                 closeModal('deliveryModal');
                 loadDeliveries();
-            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
+            }).catch(function(e) {
+                showNotification('שגיאה: ' + e.message, 'error');
+            });
         }
 
         function openCompleteDeliveryModal(id) {
@@ -541,10 +602,10 @@
             openModal('completeDeliveryModal');
         }
 
-        document.getElementById('completionImage')?.addEventListener('change', function(e) {
+        document.getElementById('completionImage').addEventListener('change', function(e) {
             if (e.target.files[0]) {
-                const reader = new FileReader();
-                reader.onload = (evt) => {
+                var reader = new FileReader();
+                reader.onload = function(evt) {
                     document.getElementById('completionImagePreview').src = evt.target.result;
                     document.getElementById('completionImagePreview').style.display = 'block';
                 };
@@ -552,22 +613,21 @@
             }
         });
 
-        async function completeDelivery() {
-            const approvalId = document.getElementById('completionApprovalId').value.trim();
-            const actualWeight = parseFloat(document.getElementById('completionActualWeight').value);
-            const imageFile = document.getElementById('completionImage').files[0];
+        function completeDelivery() {
+            var approvalId = document.getElementById('completionApprovalId').value.trim();
+            var actualWeight = parseFloat(document.getElementById('completionActualWeight').value);
+            var imageFile = document.getElementById('completionImage').files[0];
             
             if (!approvalId || !actualWeight || !imageFile) {
                 showNotification('אנא מלא את כל השדות', 'error');
                 return;
             }
 
-            try {
-                const storageRef = storage.ref(`deliveries/${completingDeliveryId}/${Date.now()}_${imageFile.name}`);
-                await storageRef.put(imageFile);
-                const imageUrl = await storageRef.getDownloadURL();
-                
-                await db.collection('deliveries').doc(completingDeliveryId).update({
+            var storageRef = storage.ref('deliveries/' + completingDeliveryId + '/' + Date.now() + '_' + imageFile.name);
+            storageRef.put(imageFile).then(function() {
+                return storageRef.getDownloadURL();
+            }).then(function(imageUrl) {
+                return db.collection('deliveries').doc(completingDeliveryId).update({
                     approvalId: approvalId,
                     actualWeight: actualWeight,
                     approvalImage: imageUrl,
@@ -575,51 +635,61 @@
                     completed: true,
                     completedAt: new Date()
                 });
-                
+            }).then(function() {
                 showNotification('✅ משלוח הושלם', 'success');
                 closeModal('completeDeliveryModal');
                 loadDeliveries();
-            } catch (e) { showNotification('שגיאה: ' + e.message, 'error'); }
+            }).catch(function(e) {
+                showNotification('שגיאה: ' + e.message, 'error');
+            });
         }
 
         function switchView(view, event) {
             event.target.classList.add('active');
-            document.querySelectorAll('.tab-btn').forEach(b => { if (b !== event.target) b.classList.remove('active'); });
-            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            var tabs = document.querySelectorAll('.tab-btn');
+            for (var i = 0; i < tabs.length; i++) {
+                if (tabs[i] !== event.target) tabs[i].classList.remove('active');
+            }
+            var sections = document.querySelectorAll('.view-section');
+            for (var i = 0; i < sections.length; i++) {
+                sections[i].classList.remove('active');
+            }
             document.getElementById(view + 'View').classList.add('active');
             
             if (view === 'dashboard') loadDashboard();
-            else if (view === 'deliveries') { loadDeliveries(); document.getElementById('searchInput').addEventListener('input', loadDeliveries); }
+            else if (view === 'deliveries') {
+                loadDeliveries();
+                document.getElementById('searchInput').addEventListener('input', loadDeliveries);
+            }
             else if (view === 'drivers') loadDrivers();
             else if (view === 'companies') loadCementCompanies();
             else if (view === 'origins') loadOrigins();
             else if (view === 'clients') loadClients();
         }
 
-        async function loadDashboard() {
-            try {
-                const snap = await db.collection('deliveries').get();
-                const items = snap.docs.map(doc => doc.data());
-                const total = items.length;
-                const completed = items.filter(d => d.completed).length;
-                const pending = total - completed;
+        function loadDashboard() {
+            db.collection('deliveries').get().then(function(snap) {
+                var items = [];
+                snap.forEach(function(doc) {
+                    items.push(doc.data());
+                });
+                var total = items.length;
+                var completed = items.filter(function(d) { return d.completed; }).length;
+                var pending = total - completed;
                 
-                document.getElementById('dashboardContent').innerHTML = `
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
-                        <div class="card" style="text-align: center;"><div style="font-size: 36px; font-weight: 700; color: #667eea; margin-bottom: 8px;">${total}</div><div style="color: #999; font-size: 14px;">סה״כ משלוחים</div></div>
-                        <div class="card" style="text-align: center;"><div style="font-size: 36px; font-weight: 700; color: #4ecdc4; margin-bottom: 8px;">${completed}</div><div style="color: #999; font-size: 14px;">הושלמו</div></div>
-                        <div class="card" style="text-align: center;"><div style="font-size: 36px; font-weight: 700; color: #ffa726; margin-bottom: 8px;">${pending}</div><div style="color: #999; font-size: 14px;">ממתינים</div></div>
-                    </div>
-                `;
-            } catch (e) { showNotification('שגיאה', 'error'); }
+                document.getElementById('dashboardContent').innerHTML = '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;"><div class="card" style="text-align: center;"><div style="font-size: 36px; font-weight: 700; color: #667eea; margin-bottom: 8px;">' + total + '</div><div style="color: #999; font-size: 14px;">סה״כ משלוחים</div></div><div class="card" style="text-align: center;"><div style="font-size: 36px; font-weight: 700; color: #4ecdc4; margin-bottom: 8px;">' + completed + '</div><div style="color: #999; font-size: 14px;">הושלמו</div></div><div class="card" style="text-align: center;"><div style="font-size: 36px; font-weight: 700; color: #ffa726; margin-bottom: 8px;">' + pending + '</div><div style="color: #999; font-size: 14px;">ממתינים</div></div></div>';
+            }).catch(function(e) {
+                showNotification('שגיאה', 'error');
+            });
         }
 
-        async function initialize() {
-            await loadDrivers();
-            await loadCementCompanies();
-            await loadOrigins();
-            await loadClients();
-            await loadDashboard();
+        // INITIALIZE APP
+        function initialize() {
+            loadDrivers();
+            loadCementCompanies();
+            loadOrigins();
+            loadClients();
+            loadDashboard();
         }
 
         initialize();
