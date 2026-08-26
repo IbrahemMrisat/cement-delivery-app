@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html dir="rtl" lang="he">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>מנהל משלוחי בטון</title>
+    <title>מערכת ניהול משלוחי בטון</title>
     
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js"></script>
     
     <style>
         * {
@@ -24,82 +25,9 @@
             color: #2d1b4e;
         }
         
-        /* LOGIN */
-        .login-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            padding: 20px;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .login-container::before {
-            content: '';
-            position: absolute;
-            width: 400px;
-            height: 400px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 50%;
-            top: -100px;
-            right: -100px;
-            animation: float 6s ease-in-out infinite;
-        }
-        
-        .login-container::after {
-            content: '';
-            position: absolute;
-            width: 300px;
-            height: 300px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 50%;
-            bottom: -50px;
-            left: -50px;
-            animation: float 8s ease-in-out infinite reverse;
-        }
-        
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-20px); }
-        }
-        
-        .login-box {
-            background: white;
-            border-radius: 24px;
-            padding: 40px 30px;
-            width: 100%;
-            max-width: 400px;
-            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
-            position: relative;
-            z-index: 1;
-            backdrop-filter: blur(10px);
-        }
-        
-        .login-box h1 {
-            font-size: 32px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 8px;
-            text-align: center;
-            font-weight: 700;
-        }
-        
-        .login-box p {
-            font-size: 14px;
-            color: #999;
-            text-align: center;
-            margin-bottom: 32px;
-            font-weight: 500;
-        }
-        
         /* APP LAYOUT */
         .app-container {
-            display: none;
+            display: flex;
             flex-direction: column;
             height: 100vh;
             background: linear-gradient(135deg, #f5f7ff 0%, #f0e6ff 100%);
@@ -126,26 +54,6 @@
             display: flex;
             gap: 16px;
             align-items: center;
-        }
-        
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            background: rgba(255,255,255,0.25);
-            font-size: 16px;
-            border: 2px solid rgba(255,255,255,0.4);
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        
-        .user-avatar:hover {
-            background: rgba(255,255,255,0.35);
-            transform: scale(1.05);
         }
         
         /* TABS */
@@ -182,10 +90,6 @@
         .tab-btn.active {
             color: #667eea;
             border-bottom-color: #667eea;
-        }
-        
-        .tab-icon {
-            font-size: 18px;
         }
         
         /* MAIN CONTENT */
@@ -279,10 +183,6 @@
             box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
         }
         
-        .btn-primary:active {
-            transform: translateY(0);
-        }
-        
         .btn-secondary {
             background: #f0f0f8;
             color: #667eea;
@@ -306,6 +206,17 @@
         .btn-success:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(78, 205, 196, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
         }
         
         /* CARDS */
@@ -355,7 +266,6 @@
             border-radius: 20px;
             font-size: 12px;
             font-weight: 600;
-            text-transform: capitalize;
         }
         
         .badge-ממתין {
@@ -393,62 +303,6 @@
             to { opacity: 1; transform: scale(1); }
         }
         
-        /* Prevent closing first login password modal by clicking outside */
-        #firstLoginPasswordModal {
-            pointer-events: none;
-        }
-        
-        #firstLoginPasswordModal.active {
-            pointer-events: auto;
-        }
-        
-        #firstLoginPasswordModal .modal-content {
-            pointer-events: auto;
-        }
-        
-        /* NOTIFICATIONS */
-        .notification {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 14px 18px;
-            margin-bottom: 10px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            animation: slideInRight 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-        }
-        
-        @keyframes slideInRight {
-            from { transform: translateX(400px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        
-        @keyframes slideOutRight {
-            from { transform: translateX(0); opacity: 1; }
-            to { transform: translateX(400px); opacity: 0; }
-        }
-        
-        .notification.removing {
-            animation: slideOutRight 0.3s ease forwards;
-        }
-        
-        .notification-success {
-            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
-            color: white;
-        }
-        
-        .notification-error {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
-            color: white;
-        }
-        
-        .notification-info {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        
         .modal-content {
             background: white;
             border-radius: 24px;
@@ -477,42 +331,94 @@
             margin-top: 32px;
         }
         
-        /* FILTERS & SEARCH */
-        #searchInput, select {
-            background: white !important;
-            color: #2d1b4e !important;
+        /* TABLE */
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 24px;
         }
         
-        #searchInput::placeholder {
-            color: #999;
-        }
-        
-        /* IMAGE PREVIEW */
-        .image-preview {
+        table {
             width: 100%;
-            max-width: 300px;
-            margin-top: 12px;
+            border-collapse: collapse;
+            background: white;
             border-radius: 12px;
-            display: block;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
         }
         
-        /* MESSAGE */
-        .message {
-            padding: 14px 16px;
-            border-radius: 12px;
-            margin-bottom: 16px;
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px;
+            text-align: right;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #f0e6ff;
             font-size: 14px;
-            font-weight: 500;
         }
         
-        .error-msg {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+        tr:hover {
+            background: #f9f9ff;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .edit-btn {
+            background: #ffa726;
             color: white;
         }
         
-        .success-msg {
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        /* NOTIFICATIONS */
+        .notification {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            animation: slideInRight 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification-success {
             background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+        }
+        
+        .notification-error {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
             color: white;
         }
         
@@ -539,503 +445,106 @@
                 padding: 16px;
                 margin-bottom: 16px;
             }
-        }
-        
-        .logout-btn {
-            padding: 10px 18px;
-            background: rgba(255, 107, 107, 0.2);
-            color: white;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 13px;
-            font-family: inherit;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-        
-        .logout-btn:hover {
-            background: rgba(255, 107, 107, 0.4);
-            border-color: rgba(255, 255, 255, 0.6);
-            transform: translateY(-2px);
-        }
-        
-        /* CONTENT */
-        .content-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
-        }
-        
-        .view-section {
-            display: none;
-        }
-        
-        .view-section.active {
-            display: block;
-        }
-        
-        h2 {
-            font-size: 20px;
-            color: #333;
-            margin-bottom: 20px;
-            font-weight: 600;
-        }
-        
-        /* STATS */
-        .stats-box {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-        
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-        
-        .stat-item {
-            text-align: center;
-            padding: 15px;
-            background: #f9f9f9;
-            border-radius: 10px;
-        }
-        
-        .stat-number {
-            font-size: 28px;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-        
-        .stat-label {
-            font-size: 12px;
-            color: #666;
-        }
-        
-        /* FORMS */
-        .form-group {
-            margin-bottom: 16px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 6px;
-            color: #333;
-            font-weight: 500;
-            font-size: 14px;
-        }
-        
-        input, select, textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 16px;
-            text-align: right;
-        }
-        
-        input:focus, select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-        
-        /* BUTTONS */
-        .btn {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            font-family: inherit;
-            width: 100%;
-            text-align: center;
-        }
-        
-        .btn-primary {
-            background: #667eea;
-            color: white;
-        }
-        
-        .btn-secondary {
-            background: white;
-            color: #667eea;
-            border: 1px solid #667eea;
-        }
-        
-        .btn-success {
-            background: #27ae60;
-            color: white;
-        }
-        
-        /* CARDS */
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-        
-        .card-title {
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .card-info {
-            font-size: 13px;
-            color: #666;
-            line-height: 1.6;
-        }
-        
-        .badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-        
-        .badge-pending { background: #ffeaa7; color: #d63031; }
-        .badge-in-route { background: #74b9ff; color: #0984e3; }
-        .badge-in-progress { background: #dfe6e9; color: #2d3436; }
-        .badge-completed { background: #55efc4; color: #00b894; }
-        .badge-rejected { background: #fd79a8; color: #e84393; }
-        
-        /* TAB NAVIGATION - WORKS ON ALL SCREENS */
-        .tab-nav {
-            background: white;
-            border-bottom: 2px solid #ddd;
-            display: flex;
-            gap: 0;
-            overflow-x: auto;
-            padding: 0;
-            margin: 0;
-        }
-        
-        .tab-btn {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 12px 16px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: #666;
-            font-size: 13px;
-            font-family: inherit;
-            font-weight: 500;
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        
-        .tab-btn:hover {
-            color: #667eea;
-            background: #f9f9f9;
-        }
-        
-        .tab-btn.active {
-            color: #667eea;
-            border-bottom-color: #667eea;
-            background: transparent;
-        }
-        
-        #inviteTab {
-            display: none !important;
-        }
-        
-        #newDeliveryBtn {
-            display: none !important;
-        }
-        
-        .tab-icon {
-            font-size: 18px;
-        }
-        
-        @media (max-width: 480px) {
-            .tab-btn {
-                padding: 10px 12px;
-                font-size: 12px;
-            }
             
-            .tab-icon {
-                font-size: 16px;
-            }
-        }
-        
-        /* MODAL */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.5);
-            z-index: 1000;
-            align-items: flex-end;
-        }
-        
-        .modal.active {
-            display: flex;
-        }
-        
-        .modal-content {
-            background: white;
-            width: 100%;
-            border-radius: 20px 20px 0 0;
-            padding: 30px 20px 20px;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-        
-        .modal-header {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            color: #333;
-            text-align: center;
-        }
-        
-        .modal-footer {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 20px;
-        }
-        
-        .modal-footer .btn {
-            margin: 0;
-        }
-        
-        .message {
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            font-size: 13px;
-        }
-        
-        .error-msg {
-            background: #fee;
-            color: #c33;
-            border-left: 4px solid #c33;
-        }
-        
-        .success-msg {
-            background: #efe;
-            color: #3c3;
-            border-left: 4px solid #3c3;
-        }
-        
-        /* DESKTOP */
-        @media (min-width: 768px) {
-            .tab-nav {
-                padding: 0 20px;
-            }
-            
-            .tab-btn {
-                padding: 15px 20px;
-                font-size: 14px;
-            }
-            
-            .modal-content {
-                border-radius: 12px;
-                width: 90%;
-                max-width: 500px;
-            }
-            
-            .stats-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-        }
-        
-        /* IMAGE PREVIEW */
-        .image-preview {
-            width: 100%;
-            max-width: 300px;
-            margin-top: 10px;
-            border-radius: 8px;
-            display: block;
-        }
-        
-        /* Hide camera input on desktop, show on mobile */
-        #approvalImageCamera {
-            display: none;
-        }
-        
-        /* Camera button - hide on desktop */
-        label[for="approvalImageCamera"] {
-            display: none;
-        }
-        
-        @media (max-width: 767px) {
-            #approvalImageCamera {
-                display: block;
-            }
-            
-            label[for="approvalImageCamera"] {
-                display: flex !important;
+            .modal-footer {
+                grid-template-columns: 1fr;
             }
         }
     </style>
 </head>
 <body>
-    <!-- LOGIN -->
-    <div class="login-container" id="loginContainer">
-        <div class="login-box">
-            <h1>מנהל משלוחי בטון</h1>
-            <p>כניסה עם אימייל וקוד הזמנה</p>
-            
-            <div class="form-group">
-                <label>אימייל:</label>
-                <input type="email" id="loginEmail" placeholder="your@email.com">
-            </div>
-            
-            <div class="form-group">
-                <label>קוד הזמנה:</label>
-                <input type="text" id="invitationCode" placeholder="קוד שהתקבל בהזמנה">
-            </div>
-            
-            <button class="btn btn-primary" onclick="handleLogin()">כניסה</button>
-            <div id="loginMessage" style="margin-top: 15px;"></div>
-        </div>
-    </div>
-    
-    <!-- APP -->
     <div class="app-container" id="appContainer">
-        <div id="notificationContainer" style="position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 400px;"></div>
+        <div id="notificationContainer"></div>
         
         <div class="app-header">
-            <h1>מנהל משלוחי בטון</h1>
-            <div class="header-right">
-                <div class="user-avatar" id="userAvatar"></div>
-                <button class="logout-btn" onclick="logout()">🚪 התנתק</button>
-            </div>
+            <h1>🚚 מערכת ניהול משלוחי בטון</h1>
         </div>
         
-        <!-- TAB NAVIGATION -->
-        <div class="tab-nav">
-            <button class="tab-btn active" id="dashboardTab" onclick="switchView('dashboard')">
-                <span class="tab-icon">📊</span>
-                <span>לוח בקרה</span>
-            </button>
-            <button class="tab-btn" id="deliveriesTab" onclick="switchView('deliveries')">
-                <span class="tab-icon">🚚</span>
-                <span>משלוחים</span>
-            </button>
-            <button class="tab-btn" id="inviteTab" onclick="switchView('invite')">
-                <span class="tab-icon">📧</span>
-                <span>הזמנות</span>
-            </button>
-            <button class="tab-btn" id="settingsTab" onclick="switchView('settings')">
-                <span class="tab-icon">⚙️</span>
-                <span>הגדרות</span>
-            </button>
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" id="dashboardTab" onclick="switchView('dashboard')">📊 לוח בקרה</button>
+            <button class="tab-btn" id="deliveriesTab" onclick="switchView('deliveries')">🚚 משלוחים</button>
+            <button class="tab-btn" id="managementTab" onclick="switchView('management')">⚙️ ניהול</button>
         </div>
         
-        <div class="content-area">
+        <!-- CONTENT -->
+        <div class="app-content">
+            <!-- DASHBOARD -->
             <div class="view-section active" id="dashboardView">
                 <h2>לוח בקרה</h2>
                 <div id="dashboardContent"></div>
             </div>
             
+            <!-- DELIVERIES -->
             <div class="view-section" id="deliveriesView">
                 <h2>משלוחים</h2>
                 <button class="btn btn-primary" id="newDeliveryBtn" onclick="openNewDeliveryModal()" style="margin-bottom: 24px; width: 100%; padding: 14px 20px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">➕ משלוח חדש</button>
                 
                 <!-- Search & Filters -->
                 <div style="display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; align-items: stretch;">
-                    <input type="text" id="searchInput" placeholder="🔍 חפש לפי שם, אישור או נהג..." style="flex: 1; min-width: 200px; padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; font-size: 14px; background: white; color: #2d1b4e; font-weight: 500; transition: all 0.3s ease;">
-                    <select id="filterDriver" style="padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; font-size: 14px; background: white; color: #2d1b4e; font-weight: 600; cursor: pointer; transition: all 0.3s ease; min-width: 160px;">
-                        <option value="">👥 כל הנהגים</option>
-                    </select>
-                    <select id="filterStatus" style="padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; font-size: 14px; background: white; color: #2d1b4e; font-weight: 600; cursor: pointer; transition: all 0.3s ease; min-width: 160px;">
-                        <option value="">📊 כל הסטטוסים</option>
-                        <option value="ממתין">⏳ ממתין</option>
-                        <option value="הושלם">✅ הושלם</option>
-                    </select>
+                    <input type="text" id="searchInput" placeholder="🔍 חפש..." style="flex: 1; min-width: 200px; padding: 12px 16px; border: 2px solid #e8e0ff; border-radius: 12px; font-size: 14px; background: white; color: #2d1b4e; font-weight: 500; transition: all 0.3s ease;">
                 </div>
                 
                 <div id="deliveriesContent"></div>
             </div>
             
-            <div class="view-section" id="inviteView">
-                <h2>הזמנות</h2>
-                <div class="card">
-                    <h3 style="margin-bottom: 15px; font-size: 16px;">שלח הזמנה חדשה</h3>
-                    <div class="form-group">
-                        <label>אימייל:</label>
-                        <input type="email" id="inviteEmail" placeholder="driver@example.com">
-                    </div>
-                    <div class="form-group">
-                        <label>תפקיד:</label>
-                        <select id="inviteRole">
-                            <option value="driver">נהג</option>
-                            <option value="admin_driver">נהג מנהל</option>
-                            <option value="cement">חברת בטון</option>
-                        </select>
-                    </div>
-                    <button class="btn btn-primary" onclick="sendInvite()">שלח הזמנה</button>
-                </div>
-                <div id="inviteMessage"></div>
-            </div>
-            
-            <div class="view-section" id="settingsView">
-                <h2>הגדרות</h2>
-                <div class="card">
-                    <h3 style="margin-bottom: 15px; font-size: 16px;">✏️ ערוך פרופיל</h3>
-                    <div class="form-group">
-                        <label>שם:</label>
-                        <input type="text" id="editName" placeholder="שם שלך">
-                    </div>
-                    <button class="btn btn-primary" onclick="updateProfile()">💾 שמור שינויים</button>
-                </div>
+            <!-- MANAGEMENT (Driver Management - Step 1) -->
+            <div class="view-section" id="managementView">
+                <h2>👥 ניהול נהגים</h2>
+                <button class="btn btn-primary" onclick="openAddDriverModal()" style="margin-bottom: 24px; width: 100%; padding: 14px 20px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;">➕ הוסף נהג חדש</button>
                 
-                <div class="card">
-                    <h3 style="margin-bottom: 15px; font-size: 16px;">🔐 ניהול סיסמה</h3>
-                    <button class="btn btn-primary" onclick="openChangePasswordModal()" style="width: 100%; margin-bottom: 12px;">🔑 שנה סיסמה</button>
-                    <button class="btn btn-secondary" onclick="openResetPasswordModal()" style="width: 100%;">🔄 אפס סיסמה</button>
-                </div>
-                
-                <div id="ownerManagementSection"></div>
-                
-                <div class="card" style="margin-top: 20px;">
-                    <h3 style="margin-bottom: 15px; font-size: 16px;">ℹ️ מידע חשבון</h3>
-                    <div class="card-info">
-                        <div><strong>שם:</strong> <span id="settingsName"></span></div>
-                        <div><strong>אימייל:</strong> <span id="settingsEmail"></span></div>
-                        <div><strong>תפקיד:</strong> <span id="settingsRole"></span></div>
-                        <div><strong>הצטרפות:</strong> <span id="settingsJoinDate"></span></div>
-                    </div>
+                <div class="table-container">
+                    <table id="driversTable">
+                        <thead>
+                            <tr>
+                                <th>שם הנהג</th>
+                                <th>טלפון</th>
+                                <th>מספר רכב</th>
+                                <th>פעולות</th>
+                            </tr>
+                        </thead>
+                        <tbody id="driversTableBody">
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
-        
-
     </div>
     
-    <!-- MODALS -->
+    <!-- ADD/EDIT DRIVER MODAL -->
+    <div class="modal" id="driverModal">
+        <div class="modal-content">
+            <div class="modal-header">🚗 הוסף/ערוך נהג</div>
+            <div class="form-group">
+                <label>שם הנהג:</label>
+                <input type="text" id="driverName" placeholder="שם מלא">
+            </div>
+            <div class="form-group">
+                <label>טלפון:</label>
+                <input type="tel" id="driverPhone" placeholder="050xxxxxxx">
+            </div>
+            <div class="form-group">
+                <label>מספר רכב (8 ספרות):</label>
+                <input type="text" id="driverCar" placeholder="12345678" maxlength="8">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveDriver()">💾 שמור</button>
+                <button class="btn btn-secondary" onclick="closeModal('driverModal')">ביטול</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- NEW DELIVERY MODAL -->
     <div class="modal" id="newDeliveryModal">
         <div class="modal-content">
-            <div class="modal-header">משלוח חדש</div>
+            <div class="modal-header">🚚 משלוח חדש</div>
             <div class="form-group">
                 <label>בחר נהג:</label>
                 <select id="driverSelect"></select>
             </div>
             <div class="form-group">
                 <label>שם לקוח:</label>
-                <input type="text" id="clientName" placeholder="שם חברת הבטון">
+                <input type="text" id="clientName" placeholder="שם לקוח">
             </div>
             <div class="form-group">
                 <label>כתובת:</label>
@@ -1052,38 +561,13 @@
         </div>
     </div>
     
-    <div class="modal" id="editDeliveryModal">
-        <div class="modal-content">
-            <div class="modal-header">ערוך משלוח</div>
-            <div class="form-group">
-                <label>בחר נהג:</label>
-                <select id="editDriverSelect"></select>
-            </div>
-            <div class="form-group">
-                <label>שם לקוח:</label>
-                <input type="text" id="editClientName" placeholder="שם לקוח">
-            </div>
-            <div class="form-group">
-                <label>כתובת:</label>
-                <input type="text" id="editDeliveryAddress" placeholder="כתובת">
-            </div>
-            <div class="form-group">
-                <label>משקל צפוי (טון):</label>
-                <input type="number" id="editAssignedWeight" placeholder="0" min="0" step="0.1">
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-primary" onclick="updateDelivery()">שמור</button>
-                <button class="btn btn-secondary" onclick="closeModal('editDeliveryModal')">ביטול</button>
-            </div>
-        </div>
-    </div>
-    
+    <!-- COMPLETE DELIVERY MODAL -->
     <div class="modal" id="completeDeliveryModal">
         <div class="modal-content">
-            <div class="modal-header">השלם משלוח</div>
+            <div class="modal-header">✅ השלם משלוח</div>
             <div class="form-group">
-                <label>מזהה אישור:</label>
-                <input type="text" id="approvalId" placeholder="מזהה מתוך הנייר">
+                <label>מספר אישור:</label>
+                <input type="text" id="approvalId" placeholder="מספר אישור">
             </div>
             <div class="form-group">
                 <label>משקל בפועל (טון):</label>
@@ -1093,87 +577,12 @@
                 <label>תמונת אישור:</label>
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <input type="file" id="approvalImage" accept="image/*" style="flex: 1;">
-                    <label for="approvalImageCamera" style="display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; background: #667eea; color: white; border-radius: 8px; cursor: pointer; font-size: 24px; margin: 0; padding: 0;">
-                        📷
-                    </label>
-                    <input type="file" id="approvalImageCamera" accept="image/*" capture="user" style="display: none;">
                 </div>
-                <img id="imagePreview" class="image-preview" style="display:none;">
+                <img id="imagePreview" class="image-preview" style="display:none; margin-top: 12px; max-width: 300px; border-radius: 12px;">
             </div>
             <div class="modal-footer">
-                <button class="btn btn-success" style="grid-column: 1/3;" onclick="submitDelivery()">שלח</button>
-            </div>
-            <button class="btn btn-secondary" style="margin-top: 10px;" onclick="closeModal('completeDeliveryModal')">ביטול</button>
-        </div>
-    </div>
-    
-    <!-- PASSWORD MODALS -->
-    <div class="modal" id="firstLoginPasswordModal" style="pointer-events: auto;">
-        <div class="modal-content" style="pointer-events: auto;">
-            <div class="modal-header">🔐 קביעת סיסמה בפעם הראשונה</div>
-            <p style="color: #ff6b6b; margin-bottom: 20px; font-size: 14px; font-weight: 600;">⚠️ חובה להגדיר סיסמה לפני המשך</p>
-            <p style="color: #666; margin-bottom: 20px; font-size: 13px;">יש להגדיר סיסמה חזקה (לפחות 8 תווים) לחשבון שלך</p>
-            <div class="form-group">
-                <label>סיסמה חדשה:</label>
-                <input type="password" id="firstLoginPassword" placeholder="לפחות 8 תווים">
-            </div>
-            <div class="form-group">
-                <label>אשר סיסמה:</label>
-                <input type="password" id="firstLoginPasswordConfirm" placeholder="חזור על הסיסמה">
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-success" style="grid-column: 1/3;" onclick="setFirstLoginPassword()">✅ הגדר סיסמה</button>
-            </div>
-        </div>
-    </div>
-    
-    <div class="modal" id="changePasswordModal">
-        <div class="modal-content">
-            <div class="modal-header">🔑 שנה סיסמה</div>
-            <div class="form-group">
-                <label>סיסמה נוכחית:</label>
-                <input type="password" id="currentPassword" placeholder="הסיסמה הנוכחית שלך">
-            </div>
-            <div class="form-group">
-                <label>סיסמה חדשה:</label>
-                <input type="password" id="newPassword" placeholder="לפחות 8 תווים">
-            </div>
-            <div class="form-group">
-                <label>אשר סיסמה חדשה:</label>
-                <input type="password" id="newPasswordConfirm" placeholder="חזור על הסיסמה החדשה">
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-primary" onclick="changePassword()">💾 שנה סיסמה</button>
-                <button class="btn btn-secondary" onclick="closeModal('changePasswordModal')">ביטול</button>
-            </div>
-        </div>
-    </div>
-    
-    <div class="modal" id="resetPasswordModal">
-        <div class="modal-content">
-            <div class="modal-header">🔄 אפס סיסמה</div>
-            <p style="color: #666; margin-bottom: 20px; font-size: 14px;">הזן סיסמה חדשה לחשבון שלך</p>
-            <div class="form-group">
-                <label>סיסמה חדשה:</label>
-                <input type="password" id="resetPassword" placeholder="לפחות 8 תווים">
-            </div>
-            <div class="form-group">
-                <label>אשר סיסמה:</label>
-                <input type="password" id="resetPasswordConfirm" placeholder="חזור על הסיסמה">
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-primary" onclick="resetPassword()">✅ אפס סיסמה</button>
-                <button class="btn btn-secondary" onclick="closeModal('resetPasswordModal')">ביטול</button>
-            </div>
-        </div>
-    </div>
-    
-    <div class="modal" id="deactivateDriverModal">
-        <div class="modal-content">
-            <div class="modal-header">👥 ניהול נהגים</div>
-            <div id="driversListContent" style="max-height: 400px; overflow-y: auto;"></div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" style="grid-column: 1/3;" onclick="closeModal('deactivateDriverModal')">סגור</button>
+                <button class="btn btn-success" style="grid-column: 1/3;" onclick="submitDelivery()">✅ השלם</button>
+                <button class="btn btn-secondary" onclick="closeModal('completeDeliveryModal')">ביטול</button>
             </div>
         </div>
     </div>
@@ -1189,373 +598,168 @@
 
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
+        const storage = firebase.storage();
 
-        let currentUser = null, currentUserData = null, currentDeliveryId = null, drivers = [];
-        
-        // Notification system (replaces alert popups)
-        function showNotification(message, type = 'success', duration = 3000) {
+        let drivers = [];
+        let currentDeliveryId = null;
+
+        // ========== NOTIFICATIONS ==========
+        function showNotification(message, type = 'success') {
             const container = document.getElementById('notificationContainer');
             const notification = document.createElement('div');
             notification.className = `notification notification-${type}`;
-            notification.innerHTML = `
-                <span>${message}</span>
-                <span onclick="this.parentElement.click();" style="cursor: pointer; opacity: 0.8;">✕</span>
-            `;
+            notification.innerHTML = `${message}`;
             
             container.appendChild(notification);
-            
-            // Auto remove after duration
-            const timeout = setTimeout(() => {
-                notification.classList.add('removing');
-                setTimeout(() => notification.remove(), 300);
-            }, duration);
-            
-            // Manual close
-            notification.onclick = () => {
-                clearTimeout(timeout);
-                notification.classList.add('removing');
-                setTimeout(() => notification.remove(), 300);
-            };
-        }
-        
-        // Simple password hash function (not cryptographically secure for production)
-        async function hashPassword(password) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(password);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-        
-        function openChangePasswordModal() {
-            document.getElementById('currentPassword').value = '';
-            document.getElementById('newPassword').value = '';
-            document.getElementById('newPasswordConfirm').value = '';
-            openModal('changePasswordModal');
-        }
-        
-        function openResetPasswordModal() {
-            document.getElementById('resetPassword').value = '';
-            document.getElementById('resetPasswordConfirm').value = '';
-            openModal('resetPasswordModal');
-        }
-        
-        async function changePassword() {
-            const current = document.getElementById('currentPassword').value;
-            const newPass = document.getElementById('newPassword').value;
-            const confirm = document.getElementById('newPasswordConfirm').value;
-            
-            if (!current || !newPass || !confirm) {
-                showNotification('אנא מלא את כל השדות', 'error');
-                return;
-            }
-            
-            if (newPass.length < 8) {
-                showNotification('הסיסמה החדשה חייבת להיות לפחות 8 תווים', 'error');
-                return;
-            }
-            
-            if (newPass !== confirm) {
-                showNotification('הסיסמאות אינן תואמות', 'error');
-                return;
-            }
-            
-            try {
-                const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
-                if (invitationDoc.empty) return showNotification('חשבון לא נמצא', 'error');
-                
-                const inviteId = invitationDoc.docs[0].id;
-                const stored = invitationDoc.docs[0].data().password;
-                const currentHash = await hashPassword(current);
-                
-                if (stored !== currentHash) {
-                    showNotification('הסיסמה הנוכחית אינה נכונה', 'error');
-                    return;
-                }
-                
-                const newHash = await hashPassword(newPass);
-                await db.collection('invitations').doc(inviteId).update({
-                    password: newHash,
-                    needsPasswordChange: false
-                });
-                
-                closeModal('changePasswordModal');
-                showNotification('הסיסמה שונתה בהצלחה', 'success');
-            } catch (error) { showNotification('שגיאה: ' + error.message); }
-        }
-        
-        async function resetPassword() {
-            const newPass = document.getElementById('resetPassword').value;
-            const confirm = document.getElementById('resetPasswordConfirm').value;
-            
-            if (!newPass || !confirm) {
-                showNotification('אנא מלא את כל השדות', 'error');
-                return;
-            }
-            
-            if (newPass.length < 8) {
-                showNotification('הסיסמה החדשה חייבת להיות לפחות 8 תווים', 'error');
-                return;
-            }
-            
-            if (newPass !== confirm) {
-                showNotification('הסיסמאות אינן תואמות', 'error');
-                return;
-            }
-            
-            try {
-                const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
-                if (invitationDoc.empty) return showNotification('חשבון לא נמצא', 'error');
-                
-                const inviteId = invitationDoc.docs[0].id;
-                const newHash = await hashPassword(newPass);
-                await db.collection('invitations').doc(inviteId).update({
-                    password: newHash,
-                    needsPasswordChange: false
-                });
-                
-                closeModal('resetPasswordModal');
-                showNotification('הסיסמה אופסה בהצלחה', 'success');
-            } catch (error) { showNotification('שגיאה: ' + error.message); }
-        }
-        
-        async function setFirstLoginPassword() {
-            const password = document.getElementById('firstLoginPassword').value;
-            const confirm = document.getElementById('firstLoginPasswordConfirm').value;
-            
-            if (!password || !confirm) {
-                showNotification('אנא מלא את כל השדות', 'error');
-                return;
-            }
-            
-            if (password.length < 8) {
-                showNotification('הסיסמה חייבת להיות לפחות 8 תווים', 'error');
-                return;
-            }
-            
-            if (password !== confirm) {
-                showNotification('הסיסמאות אינן תואמות', 'error');
-                return;
-            }
-            
-            try {
-                const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
-                if (invitationDoc.empty) return showNotification('חשבון לא נמצא', 'error');
-                
-                const inviteId = invitationDoc.docs[0].id;
-                const passwordHash = await hashPassword(password);
-                await db.collection('invitations').doc(inviteId).update({
-                    password: passwordHash,
-                    needsPasswordChange: false
-                });
-                
-                // Close modal and show dashboard
-                document.getElementById('firstLoginPasswordModal').style.display = 'none';
-                switchView('dashboard');
-                showNotification('✅ סיסמה הוגדרה בהצלחה! ברוך הבא לאפליקציה', 'success');
-            } catch (error) { showNotification('שגיאה: ' + error.message); }
-        }
-        
-        function openDeactivateDriverModal() {
-            loadDriversList();
-            openModal('deactivateDriverModal');
-        }
-        
-        async function loadDriversList() {
-            try {
-                const snap = await db.collection('invitations').where('role', 'in', ['driver', 'admin_driver']).get();
-                let html = '';
-                
-                for (const doc of snap.docs) {
-                    const data = doc.data();
-                    const isActive = data.active !== false;
-                    html += `<div class="card" style="margin-bottom: 12px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div>
-                                <div style="font-weight: 600;">${data.email}</div>
-                                <div style="font-size: 12px; color: #999;">תפקיד: ${data.role === 'driver' ? 'נהג' : 'נהג מנהל'}</div>
-                            </div>
-                            <button onclick="toggleDriverStatus('${doc.id}', ${isActive})" style="padding: 8px 12px; background: ${isActive ? '#ff6b6b' : '#4ecdc4'}; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 12px;">
-                                ${isActive ? '🚫 השבת' : '✅ הפעל'}
-                            </button>
-                        </div>
-                    </div>`;
-                }
-                
-                document.getElementById('driversListContent').innerHTML = html || '<p>אין נהגים</p>';
-            } catch (error) { showNotification('שגיאה: ' + error.message); }
-        }
-        
-        async function toggleDriverStatus(inviteId, isCurrentlyActive) {
-            try {
-                await db.collection('invitations').doc(inviteId).update({
-                    active: !isCurrentlyActive
-                });
-                loadDriversList();
-            } catch (error) { showNotification('שגיאה: ' + error.message); }
+            setTimeout(() => notification.remove(), 3000);
         }
 
-        function generateInvitationCode() {
-            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        // ========== MODAL HELPERS ==========
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
         }
 
-        async function handleLogin() {
-            const email = document.getElementById('loginEmail').value.trim();
-            const code = document.getElementById('invitationCode').value.trim();
-            const msg = document.getElementById('loginMessage');
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
 
-            if (!email || !code) {
-                msg.innerHTML = '<div class="message error-msg">אנא מלא את כל השדות</div>';
-                return;
-            }
+        // ========== DRIVER MANAGEMENT - STEP 1 ==========
+        
+        // Format car number: "12345678" -> "123-45-678"
+        function formatCarNumber(num) {
+            if (!num) return '';
+            const digits = num.replace(/\D/g, '');
+            return digits.slice(0, 3) + '-' + digits.slice(3, 5) + '-' + digits.slice(5, 8);
+        }
 
+        // Parse car number: "123-45-678" -> "12345678"
+        function parseCarNumber(formatted) {
+            return formatted.replace(/\D/g, '').slice(0, 8);
+        }
+
+        async function loadDrivers() {
             try {
-                const snap = await db.collection('invitations').where('email', '==', email).where('code', '==', code).get();
-                if (snap.empty) {
-                    msg.innerHTML = '<div class="message error-msg">אימייל או קוד לא נכונים</div>';
-                    return;
-                }
-                
-                const inviteData = snap.docs[0].data();
-                
-                // Check if account is active
-                if (inviteData.active === false) {
-                    msg.innerHTML = '<div class="message error-msg">החשבון שלך השבת. פנה לבעלים</div>';
-                    return;
-                }
-
-                const userData = {
-                    email, role: inviteData.role, name: email.split('@')[0],
-                    createdAt: new Date().toISOString(), uid: Math.random().toString(36).substring(2, 11),
-                    needsPasswordChange: inviteData.needsPasswordChange || !inviteData.password
-                };
-                localStorage.setItem('currentUser', JSON.stringify(userData));
-                currentUser = userData;
-                currentUserData = userData;
-                await loadUserData();
-                
-                // Show app first (required for everything to work)
-                showApp();
-                
-                // If first login, force password change modal on top
-                if (userData.needsPasswordChange) {
-                    document.getElementById('firstLoginPasswordModal').style.display = 'flex';
-                }
+                const snap = await db.collection('drivers').get();
+                drivers = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderDriversTable();
+                updateDriverSelect();
             } catch (error) {
-                msg.innerHTML = '<div class="message error-msg">שגיאה: ' + error.message + '</div>';
+                showNotification('שגיאה בטעינת נהגים: ' + error.message, 'error');
             }
         }
 
-        async function loadUserData() {
-            if (currentUserData.role === 'owner' || currentUserData.role === 'admin_driver') {
-                // Query without composite index - get all drivers/admin_drivers first
-                const snap = await db.collection('invitations').where('role', 'in', ['driver', 'admin_driver']).get();
-                // Filter active ones in JavaScript to avoid composite index requirement
-                drivers = snap.docs
-                    .filter(doc => doc.data().active !== false)
-                    .map(doc => ({ email: doc.data().email, name: doc.data().email.split('@')[0] }));
+        function renderDriversTable() {
+            const tbody = document.getElementById('driversTableBody');
+            tbody.innerHTML = drivers.map(driver => `
+                <tr>
+                    <td>${driver.name}</td>
+                    <td>${driver.phone}</td>
+                    <td>${formatCarNumber(driver.carNumber)}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn edit-btn" onclick="openEditDriverModal('${driver.id}')">✏️ ערוך</button>
+                            <button class="action-btn delete-btn" onclick="deleteDriver('${driver.id}')">🗑️ מחק</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateDriverSelect() {
+            const select = document.getElementById('driverSelect');
+            select.innerHTML = `<option value="">בחר נהג</option>` + 
+                drivers.map(d => `<option value="${d.id}">${d.name} (${d.phone}) - ${formatCarNumber(d.carNumber)}</option>`).join('');
+        }
+
+        function openAddDriverModal() {
+            document.getElementById('driverName').value = '';
+            document.getElementById('driverPhone').value = '';
+            document.getElementById('driverCar').value = '';
+            document.getElementById('driverModal').dataset.editId = '';
+            openModal('driverModal');
+        }
+
+        function openEditDriverModal(driverId) {
+            const driver = drivers.find(d => d.id === driverId);
+            if (driver) {
+                document.getElementById('driverName').value = driver.name;
+                document.getElementById('driverPhone').value = driver.phone;
+                document.getElementById('driverCar').value = driver.carNumber;
+                document.getElementById('driverModal').dataset.editId = driverId;
+                openModal('driverModal');
             }
         }
 
-        function showApp() {
-            document.getElementById('loginContainer').style.display = 'none';
-            document.getElementById('appContainer').style.display = 'flex';
+        async function saveDriver() {
+            const name = document.getElementById('driverName').value.trim();
+            const phone = document.getElementById('driverPhone').value.trim();
+            const carNumber = parseCarNumber(document.getElementById('driverCar').value);
             
-            const initials = currentUser.name[0].toUpperCase();
-            const color = ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'][Math.floor(Math.random() * 5)];
-            const avatar = document.getElementById('userAvatar');
-            avatar.textContent = initials;
-            avatar.style.backgroundColor = color;
-
-            // Handle invitations tab - ONLY show for owner
-            const inviteTab = document.getElementById('inviteTab');
-            if (inviteTab) {
-                if (currentUserData.role === 'owner') {
-                    inviteTab.style.cssText = 'display: flex !important;';
+            if (!name || !phone || !carNumber || carNumber.length !== 8) {
+                showNotification('אנא מלא את כל השדות בנכון', 'error');
+                return;
+            }
+            
+            const editId = document.getElementById('driverModal').dataset.editId;
+            
+            try {
+                if (editId) {
+                    // Edit existing
+                    await db.collection('drivers').doc(editId).update({
+                        name, phone, carNumber
+                    });
+                    showNotification('✅ נהג עודכן בהצלחה', 'success');
                 } else {
-                    inviteTab.style.cssText = 'display: none !important;';
+                    // Add new
+                    await db.collection('drivers').add({
+                        name, phone, carNumber
+                    });
+                    showNotification('✅ נהג נוסף בהצלחה', 'success');
                 }
-            }
-            
-            // Handle new delivery button - show for owner and admin_driver
-            const newDeliveryBtn = document.getElementById('newDeliveryBtn');
-            if (newDeliveryBtn) {
-                if (currentUserData.role === 'owner' || currentUserData.role === 'admin_driver') {
-                    newDeliveryBtn.style.cssText = 'display: block !important;';
-                } else {
-                    newDeliveryBtn.style.cssText = 'display: none !important;';
-                }
-            }
-            
-            switchView('dashboard');
-        }
-
-        async function loadDashboard() {
-            const content = document.getElementById('dashboardContent');
-            if (currentUserData.role === 'owner') {
-                const snap = await db.collection('deliveries').where('ownerEmail', '==', currentUser.email).get();
-                const deliveries = snap.docs.map(doc => doc.data());
-                const stats = { total: deliveries.length, completed: deliveries.filter(d => d.status === 'הושלם').length,
-                    pending: deliveries.filter(d => d.status === 'ממתין').length, inProgress: deliveries.filter(d => d.status === 'בתהליך').length };
-                content.innerHTML = `<div class="stats-box"><div class="stats-grid">
-                    <div class="stat-item"><div class="stat-number" style="color: #667eea;">${stats.total}</div><div class="stat-label">סה״כ</div></div>
-                    <div class="stat-item"><div class="stat-number" style="color: #27ae60;">${stats.completed}</div><div class="stat-label">הושלמו</div></div>
-                    <div class="stat-item"><div class="stat-number" style="color: #f39c12;">${stats.pending}</div><div class="stat-label">ממתינים</div></div>
-                    <div class="stat-item"><div class="stat-number" style="color: #3498db;">${stats.inProgress}</div><div class="stat-label">בתהליך</div></div>
-                </div></div>`;
-            } else if (currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') {
-                const snap = await db.collection('deliveries').where('driverEmail', '==', currentUser.email).get();
-                const deliveries = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                const pending = deliveries.filter(d => !d.completed);
-                content.innerHTML = `<div class="stats-box"><div class="stats-grid" style="grid-template-columns: 1fr 1fr;">
-                    <div class="stat-item"><div class="stat-number" style="color: #e74c3c;">${pending.length}</div><div class="stat-label">ממתינים</div></div>
-                    <div class="stat-item"><div class="stat-number" style="color: #27ae60;">${deliveries.filter(d => d.completed).length}</div><div class="stat-label">הושלמו</div></div>
-                </div></div>` + (pending.length > 0 ? pending.map(d => `<div class="card" onclick="openCompleteModal('${d.id}')">
-                    <div class="card-title">${d.clientName}<span class="badge badge-${d.status.replace(' ', '-')}">${d.status}</span></div>
-                    <div class="card-info"><div>📍 ${d.locationAddress}</div><div>⚖️ ${d.assignedWeight} טון</div></div>
-                </div>`).join('') : '<p>אין משלוחים</p>');
+                
+                closeModal('driverModal');
+                loadDrivers();
+            } catch (error) {
+                showNotification('שגיאה: ' + error.message, 'error');
             }
         }
 
+        async function deleteDriver(driverId) {
+            if (!confirm('האם אתה בטוח שברצונך למחוק את הנהג הזה?')) return;
+            
+            try {
+                await db.collection('drivers').doc(driverId).delete();
+                showNotification('✅ נהג נמחק בהצלחה', 'success');
+                loadDrivers();
+            } catch (error) {
+                showNotification('שגיאה: ' + error.message, 'error');
+            }
+        }
+
+        // ========== DELIVERY MANAGEMENT (Keep existing workflow) ==========
+        
         async function loadDeliveries() {
-            const content = document.getElementById('deliveriesContent');
-            let query = db.collection('deliveries');
-            if (currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') query = query.where('driverEmail', '==', currentUser.email);
-            else if (currentUserData.role === 'cement') query = query.where('status', '==', 'הושלם');
-            else if (currentUserData.role === 'owner') query = query.where('ownerEmail', '==', currentUser.email);
-            
-            const snap = await query.get();
+            const snap = await db.collection('deliveries').get();
             let deliveries = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             
-            // Populate driver filter dropdown
-            if (currentUserData.role === 'owner') {
-                const driverSelect = document.getElementById('filterDriver');
-                const uniqueDrivers = [...new Set(deliveries.map(d => d.driverName))];
-                driverSelect.innerHTML = '<option value="">כל הנהגים</option>' + 
-                    uniqueDrivers.map(name => `<option value="${name}">${name}</option>`).join('');
+            // Apply search
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            deliveries = deliveries.filter(d => 
+                !searchValue || 
+                d.clientName.toLowerCase().includes(searchValue) ||
+                d.driverName.toLowerCase().includes(searchValue)
+            );
+            
+            const content = document.getElementById('deliveriesContent');
+            if (!deliveries.length) {
+                content.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">אין משלוחים</p>';
+                return;
             }
             
-            // Apply search and filters
-            const searchValue = document.getElementById('searchInput').value.toLowerCase();
-            const filterDriver = document.getElementById('filterDriver').value;
-            const filterStatus = document.getElementById('filterStatus').value;
-            
-            deliveries = deliveries.filter(d => {
-                const matchSearch = !searchValue || 
-                    d.clientName.toLowerCase().includes(searchValue) ||
-                    d.driverName.toLowerCase().includes(searchValue) ||
-                    (d.approvalId && d.approvalId.toLowerCase().includes(searchValue));
-                const matchDriver = !filterDriver || d.driverName === filterDriver;
-                const matchStatus = !filterStatus || d.status === filterStatus;
-                return matchSearch && matchDriver && matchStatus;
-            });
-            
-            if (!deliveries.length) { content.innerHTML = '<p>אין משלוחים</p>'; return; }
-            
             content.innerHTML = deliveries.map(d => `<div class="card">
-                <div class="card-title" style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">${d.clientName}<span class="badge badge-${d.status.replace(' ', '-')}">${d.status}</span></div>
+                <div class="card-title">${d.clientName}<span class="badge badge-${d.status.replace(' ', '-')}">${d.status}</span></div>
                 
-                <div class="card-info" style="font-size: 14px; line-height: 1.6; margin-bottom: 12px;">
+                <div class="card-info">
                     <div>👤 ${d.driverName}</div>
                     <div>📍 ${d.locationAddress}</div>
                     <div>⚖️ ${d.assignedWeight} טון</div>
@@ -1568,314 +772,147 @@
                 </div>` : ''}
                 
                 <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px;">
-                    ${((currentUserData.role === 'driver' || currentUserData.role === 'admin_driver') || (currentUserData.role === 'owner' && d.driverEmail === currentUser.email)) && !d.completed ? `<button class="btn btn-primary" onclick="openCompleteModal('${d.id}')" style="flex: 0 0 auto;">✅ השלם</button>` : ''}
+                    ${!d.completed ? `<button class="btn btn-primary" onclick="openCompleteModal('${d.id}')" style="flex: 0 0 auto;">✅ השלם</button>` : ''}
                     ${d.approvalImage ? `<a href="${d.approvalImage}" download="${d.approvalImage.split('/').pop()}" style="padding: 12px 18px; background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); color: white; border-radius: 12px; text-decoration: none; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(78, 205, 196, 0.3); transition: all 0.3s ease;">⬇️ הורד</a>` : ''}
-                    ${currentUserData.role === 'owner' && !d.completed ? `<button onclick="openEditDeliveryModal('${d.id}')" style="padding: 12px 18px; background: linear-gradient(135deg, #ffa726 0%, #fb8c00 100%); color: white; border-radius: 12px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; box-shadow: 0 4px 12px rgba(255, 167, 38, 0.3); transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;">✏️ ערוך</button>` : ''}
-                    ${currentUserData.role === 'owner' ? `<button onclick="deleteDelivery('${d.id}')" style="padding: 12px 18px; background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white; border-radius: 12px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3); transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;">🗑️ מחק</button>` : ''}
+                    ${!d.completed ? `<button onclick="deleteDelivery('${d.id}')" style="padding: 12px 18px; background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white; border-radius: 12px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; flex: 0 0 auto; box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3); transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;">🗑️ מחק</button>` : ''}
                 </div>
             </div>`).join('');
         }
 
-        async function deleteDelivery(id) {
-            if (!confirm('האם אתה בטוח שברצונך למחוק משלוח זה?')) return;
-            try {
-                await db.collection('deliveries').doc(id).delete();
-                loadDeliveries();
-            } catch (error) { showNotification('שגיאה: ' + error.message); }
+        async function openNewDeliveryModal() {
+            await loadDrivers();
+            document.getElementById('clientName').value = '';
+            document.getElementById('deliveryAddress').value = '';
+            document.getElementById('assignedWeight').value = '';
+            openModal('newDeliveryModal');
         }
 
+        async function createDelivery() {
+            const driverId = document.getElementById('driverSelect').value;
+            if (!driverId) { showNotification('בחר נהג', 'error'); return; }
+            
+            const driver = drivers.find(d => d.id === driverId);
+            await db.collection('deliveries').add({
+                driverEmail: driver.id,
+                driverName: driver.name,
+                clientName: document.getElementById('clientName').value,
+                locationAddress: document.getElementById('deliveryAddress').value,
+                assignedWeight: parseFloat(document.getElementById('assignedWeight').value),
+                status: 'ממתין',
+                completed: false,
+                createdAt: new Date()
+            });
+            showNotification('✅ משלוח נוצר בהצלחה', 'success');
+            closeModal('newDeliveryModal');
+            loadDeliveries();
+        }
+
+        function openCompleteModal(id) {
+            currentDeliveryId = id;
+            document.getElementById('approvalId').value = '';
+            document.getElementById('actualWeight').value = '';
+            document.getElementById('approvalImage').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            openModal('completeDeliveryModal');
+        }
+
+        document.getElementById('approvalImage')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('imagePreview').src = event.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        async function submitDelivery() {
+            const approvalId = document.getElementById('approvalId').value;
+            const actualWeight = parseFloat(document.getElementById('actualWeight').value);
+            const imageFile = document.getElementById('approvalImage').files[0];
+            
+            if (!approvalId || !actualWeight || !imageFile) {
+                showNotification('אנא מלא את כל השדות והעלה תמונה', 'error');
+                return;
+            }
+            
+            try {
+                // Upload image to Storage
+                const storageRef = storage.ref(`deliveries/${currentDeliveryId}/${Date.now()}_${imageFile.name}`);
+                await storageRef.put(imageFile);
+                const imageUrl = await storageRef.getDownloadURL();
+                
+                // Update delivery
+                await db.collection('deliveries').doc(currentDeliveryId).update({
+                    approvalId, actualWeight, approvalImage: imageUrl,
+                    status: 'הושלם', completed: true, completedAt: new Date()
+                });
+                
+                showNotification('✅ משלוח הושלם בהצלחה', 'success');
+                closeModal('completeDeliveryModal');
+                loadDeliveries();
+            } catch (error) {
+                showNotification('שגיאה: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteDelivery(id) {
+            if (!confirm('האם אתה בטוח?')) return;
+            try {
+                await db.collection('deliveries').doc(id).delete();
+                showNotification('✅ משלוח נמחק', 'success');
+                loadDeliveries();
+            } catch (error) {
+                showNotification('שגיאה: ' + error.message, 'error');
+            }
+        }
+
+        // ========== TAB NAVIGATION ==========
         function switchView(viewName) {
             document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(viewName + 'View').classList.add('active');
             document.getElementById(viewName + 'Tab').classList.add('active');
+            
             if (viewName === 'deliveries') {
                 loadDeliveries();
-                // Show/hide filters based on role
-                const filterDiv = document.querySelector('[style*="display: flex; gap: 10px;"]');
-                if (filterDiv) {
-                    filterDiv.style.display = (currentUserData.role === 'owner') ? 'flex' : 'none';
-                }
-                // Add search and filter event listeners
                 document.getElementById('searchInput').addEventListener('input', loadDeliveries);
-                document.getElementById('filterDriver').addEventListener('change', loadDeliveries);
-                document.getElementById('filterStatus').addEventListener('change', loadDeliveries);
-            }
-            else if (viewName === 'dashboard') loadDashboard();
-            else if (viewName === 'settings') loadSettings();
-        }
-
-        function loadSettings() {
-            document.getElementById('editName').value = currentUser.name;
-            document.getElementById('settingsName').textContent = currentUser.name;
-            document.getElementById('settingsEmail').textContent = currentUser.email;
-            const roleLabels = {owner:'בעלים', driver:'נהג', admin_driver:'נהג מנהל', cement:'חברת בטון'};
-            document.getElementById('settingsRole').textContent = roleLabels[currentUserData.role];
-            document.getElementById('settingsJoinDate').textContent = new Date(currentUserData.createdAt).toLocaleDateString('he-IL');
-            
-            // Show owner management section only for owners
-            const ownerSection = document.getElementById('ownerManagementSection');
-            if (currentUserData.role === 'owner') {
-                ownerSection.innerHTML = `
-                <div class="card">
-                    <h3 style="margin-bottom: 15px; font-size: 16px;">👥 ניהול נהגים</h3>
-                    <button class="btn btn-primary" onclick="openDeactivateDriverModal()" style="width: 100%;">⚙️ הפעל/השבת נהגים</button>
-                </div>`;
-            } else {
-                ownerSection.innerHTML = '';
-            }
-        }
-
-        async function updateProfile() {
-            const name = document.getElementById('editName').value.trim();
-            if (!name) { showNotification('אנא הזן שם'); return; }
-            
-            try {
-                // Update localStorage
-                currentUser.name = name;
-                localStorage.setItem('currentUser', JSON.stringify(currentUser));
-                
-                // Update Firestore in invitations collection
-                const invitationDoc = await db.collection('invitations').where('email', '==', currentUser.email).get();
-                if (!invitationDoc.empty) {
-                    const inviteId = invitationDoc.docs[0].id;
-                    await db.collection('invitations').doc(inviteId).update({
-                        name: name
-                    });
-                }
-                
-                // Update UI
-                document.getElementById('userAvatar').textContent = name[0].toUpperCase();
-                loadSettings();
-                
-                // Show success message
-                showNotification('✅ השם שונה בהצלחה', 'success');
-            } catch (error) { 
-                showNotification('שגיאה בשמירת השם: ' + error.message); 
-            }
-        }
-
-        function openNewDeliveryModal() {
-            let driverOptions = `<option value="${currentUser.email}">${currentUser.name} (בעלים)</option>`;
-            driverOptions += drivers.map(d => `<option value="${d.email}">${d.name}</option>`).join('');
-            document.getElementById('driverSelect').innerHTML = driverOptions;
-            openModal('newDeliveryModal');
-        }
-
-        async function openEditDeliveryModal(id) {
-            // Get current delivery data
-            const doc = await db.collection('deliveries').doc(id).get();
-            const delivery = doc.data();
-            
-            // Populate driver dropdown
-            let driverOptions = `<option value="${currentUser.email}">${currentUser.name} (בעלים)</option>`;
-            driverOptions += drivers.map(d => `<option value="${d.email}">${d.name}</option>`).join('');
-            document.getElementById('editDriverSelect').innerHTML = driverOptions;
-            
-            // Load delivery data
-            document.getElementById('editDriverSelect').value = delivery.driverEmail;
-            document.getElementById('editClientName').value = delivery.clientName;
-            document.getElementById('editDeliveryAddress').value = delivery.locationAddress;
-            document.getElementById('editAssignedWeight').value = delivery.assignedWeight;
-            
-            currentDeliveryId = id;
-            openModal('editDeliveryModal');
-        }
-
-        async function updateDelivery() {
-            try {
-                const newDriverEmail = document.getElementById('editDriverSelect').value;
-                const oldDriverEmail = (await db.collection('deliveries').doc(currentDeliveryId).get()).data().driverEmail;
-                
-                // Get driver name (handle owner or regular driver)
-                let driverName;
-                if (newDriverEmail === currentUser.email) {
-                    driverName = currentUser.name;
-                } else {
-                    const driver = drivers.find(d => d.email === newDriverEmail);
-                    driverName = driver?.name || 'Unknown';
-                }
-                
-                // Update delivery
-                await db.collection('deliveries').doc(currentDeliveryId).update({
-                    driverEmail: newDriverEmail,
-                    driverName: driverName,
-                    clientName: document.getElementById('editClientName').value,
-                    locationAddress: document.getElementById('editDeliveryAddress').value,
-                    assignedWeight: parseFloat(document.getElementById('editAssignedWeight').value)
-                });
-                
-                closeModal('editDeliveryModal');
-                loadDeliveries();
+            } else if (viewName === 'management') {
+                loadDrivers();
+            } else if (viewName === 'dashboard') {
                 loadDashboard();
-            } catch (error) { showNotification('שגיאה: ' + error.message); }
-        }
-
-        async function createDelivery() {
-            try {
-                const selectedEmail = document.getElementById('driverSelect').value;
-                let driverName;
-                
-                // Check if owner is selected
-                if (selectedEmail === currentUser.email) {
-                    driverName = currentUser.name;
-                } else {
-                    // Find driver in array
-                    const driver = drivers.find(d => d.email === selectedEmail);
-                    driverName = driver.name;
-                }
-                
-                await db.collection('deliveries').add({
-                    driverEmail: selectedEmail,
-                    driverName: driverName,
-                    clientName: document.getElementById('clientName').value,
-                    locationAddress: document.getElementById('deliveryAddress').value,
-                    assignedWeight: parseFloat(document.getElementById('assignedWeight').value),
-                    status: 'ממתין',
-                    completed: false,
-                    createdAt: new Date(),
-                    ownerEmail: currentUser.email
-                });
-                closeModal('newDeliveryModal');
-                loadDeliveries();
-            } catch (error) { showNotification('שגיאה: ' + error.message); }
-        }
-
-        function openCompleteModal(id) {
-            currentDeliveryId = id;
-            // Reset form fields
-            document.getElementById('approvalId').value = '';
-            document.getElementById('actualWeight').value = '';
-            document.getElementById('approvalImage').value = '';
-            document.getElementById('approvalImageCamera').value = '';
-            document.getElementById('imagePreview').style.display = 'none';
-            openModal('completeDeliveryModal');
-        }
-
-        async function submitDelivery() {
-            try {
-                let imageUrl = null;
-                // Check both file inputs - regular upload OR camera capture
-                let file = document.getElementById('approvalImage').files[0];
-                if (!file) {
-                    file = document.getElementById('approvalImageCamera').files[0];
-                }
-                
-                if (file) {
-                    try {
-                        // Step 1: Get pre-signed URL from Lambda API Gateway
-                        const presignResponse = await fetch('https://wtf0h3167a.execute-api.eu-west-1.amazonaws.com/cement-s3-api-prod/presigner', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                deliveryId: currentDeliveryId,
-                                filename: file.name
-                            })
-                        });
-                        
-                        if (!presignResponse.ok) {
-                            throw new Error('Failed to get pre-signed URL: ' + presignResponse.status);
-                        }
-                        
-                        const responseData = await presignResponse.json();
-                        
-                        // Lambda wraps the response in a body string, so parse it
-                        const bodyData = typeof responseData.body === 'string' 
-                            ? JSON.parse(responseData.body) 
-                            : responseData.body;
-                        
-                        const uploadUrl = bodyData.uploadUrl;
-                        const fileKey = bodyData.fileKey;
-                        
-                        // Step 2: Upload file to S3 using pre-signed URL
-                        const uploadResponse = await fetch(uploadUrl, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': file.type || 'image/jpeg' },
-                            body: file
-                        });
-                        
-                        if (!uploadResponse.ok) {
-                            throw new Error('S3 upload failed: ' + uploadResponse.status);
-                        }
-                        
-                        // Step 3: Construct S3 URL
-                        imageUrl = `https://cement-delivery-approvals.s3.eu-west-1.amazonaws.com/${fileKey}`;
-                        
-                    } catch (uploadError) {
-                        console.error('Image upload error:', uploadError);
-                        console.error('Error message:', uploadError.message);
-                        showNotification('שגיאה בהעלאת תמונה: ' + uploadError.message);
-                        return;
-                    }
-                }
-                
-                // Step 4: Save to Firestore
-                await db.collection('deliveries').doc(currentDeliveryId).update({
-                    approvalId: document.getElementById('approvalId').value,
-                    actualWeight: parseFloat(document.getElementById('actualWeight').value),
-                    status: 'הושלם',
-                    approvalImage: imageUrl,
-                    completed: true,
-                    completedAt: new Date()
-                });
-                closeModal('completeDeliveryModal');
-                // Clear file inputs
-                document.getElementById('approvalImage').value = '';
-                document.getElementById('approvalImageCamera').value = '';
-                document.getElementById('imagePreview').style.display = 'none';
-                loadDeliveries();
-                loadDashboard();
-            } catch (error) { 
-                console.error('Delivery submission error:', error);
-                showNotification('שגיאה: ' + error.message); 
             }
         }
 
-        async function sendInvite() {
-            try {
-                const code = generateInvitationCode();
-                const role = document.getElementById('inviteRole').value;
-                await db.collection('invitations').add({
-                    email: document.getElementById('inviteEmail').value.trim(),
-                    role, code, createdAt: new Date(), used: false
-                });
-                const roleLabels = {driver: 'נהג', admin_driver: 'נהג מנהל', cement: 'חברת בטון'};
-                document.getElementById('inviteMessage').innerHTML = `<div class="message success-msg"><strong>הזמנה!</strong><br/>קוד: <strong>${code}</strong><br/>תפקיד: ${roleLabels[role]}</div>`;
-                document.getElementById('inviteEmail').value = '';
-            } catch (error) { showNotification('שגיאה: ' + error.message); }
+        async function loadDashboard() {
+            const snap = await db.collection('deliveries').get();
+            const deliveries = snap.docs.map(doc => doc.data());
+            const total = deliveries.length;
+            const completed = deliveries.filter(d => d.completed).length;
+            const pending = total - completed;
+            
+            document.getElementById('dashboardContent').innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
+                    <div class="card" style="text-align: center;">
+                        <div style="font-size: 36px; font-weight: 700; color: #667eea; margin-bottom: 8px;">${total}</div>
+                        <div style="color: #999; font-size: 14px;">סה״כ משלוחים</div>
+                    </div>
+                    <div class="card" style="text-align: center;">
+                        <div style="font-size: 36px; font-weight: 700; color: #4ecdc4; margin-bottom: 8px;">${completed}</div>
+                        <div style="color: #999; font-size: 14px;">הושלמו</div>
+                    </div>
+                    <div class="card" style="text-align: center;">
+                        <div style="font-size: 36px; font-weight: 700; color: #ffa726; margin-bottom: 8px;">${pending}</div>
+                        <div style="color: #999; font-size: 14px;">ממתינים</div>
+                    </div>
+                </div>
+            `;
         }
 
-        function openModal(id) { document.getElementById(id).classList.add('active'); }
-        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-        
-
-        
-        function logout() {
-            localStorage.removeItem('currentUser');
-            location.reload();
-        }
-
-        document.addEventListener('change', function(e) {
-            // Handle both file upload and camera inputs
-            if ((e.target.id === 'approvalImage' || e.target.id === 'approvalImageCamera') && e.target.files[0]) {
-                const reader = new FileReader();
-                reader.onload = ev => {
-                    document.getElementById('imagePreview').src = ev.target.result;
-                    document.getElementById('imagePreview').style.display = 'block';
-                };
-                reader.readAsDataURL(e.target.files[0]);
-            }
-        });
-
-        window.addEventListener('load', async () => {
-            const stored = localStorage.getItem('currentUser');
-            if (stored) {
-                currentUser = JSON.parse(stored);
-                currentUserData = currentUser;
-                await loadUserData();
-                showApp();
-            }
-        });
+        // Initialize
+        loadDashboard();
     </script>
 </body>
 </html>
