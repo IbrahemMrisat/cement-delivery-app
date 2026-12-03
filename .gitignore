@@ -1,0 +1,18 @@
+# Generated at build time (contains project configuration)
+js/firebase-config.js
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Tooling / local state
+node_modules/
+.wrangler/
+.claude/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
