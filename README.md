@@ -4,9 +4,48 @@ A web app for managing cement truck deliveries: drivers, cement companies, produ
 
 Built as a single-page app with vanilla HTML, CSS and JavaScript on top of Firebase (Firestore + Storage). The UI is in Hebrew and right-to-left.
 
-**Live demo:** https://cement-delivery-app.imrisat.workers.dev *(requires a Firebase project; see setup below)*
+**Status: ongoing project.** The MVP is in use by a family-run cement delivery business with a fleet of semi trucks. After reviewing the MVP together, the business owner asked for changes, and the next version is being updated to match them (see [Roadmap](#roadmap)).
+
+## Screenshots
+
+*Test data only.*
+
+**Deliveries:** today's deliveries, with status, driver, cement company, source and address
+
+![Deliveries list](docs/screenshots/deliveries.png)
+
+**New delivery:** pick driver → cement company → source → client; the client's address fills in automatically
+
+<img src="docs/screenshots/new-delivery.png" alt="New delivery form" width="360">
+
+**Completing a delivery:** proof of delivery with the approval ID, actual weight (tons) and a photo of the signed delivery note
+
+<img src="docs/screenshots/complete-delivery.png" alt="Completing a delivery with approval ID, weight and signed note" width="360">
+
+**Managing the business data:** clients, drivers, cement sources and cement companies
+
+<img src="docs/screenshots/management-forms.png" alt="Client, driver, source and cement company forms" width="720">
+
+<!-- Coming soon: -->
+<!-- ![Dashboard](docs/screenshots/dashboard.png) -->
+<!-- ![Completed delivery](docs/screenshots/completed-delivery.png) -->
 
 ---
+
+## The customer and the problem
+
+The owner coordinated trucks, drivers, cement suppliers and clients mostly by phone, WhatsApp and paper. It was hard to see at a glance what had been delivered, what was still pending, and which delivery notes had been signed.
+
+He needed one place to see the day's deliveries and close each one with proof, without IT staff, servers or training.
+
+## How I approached it
+
+1. **Discovery:** mapped a real working day with the owner: who books a delivery, which details never change, and what has to be proven at the end.
+2. **Scope to value:** built only what the workflow needs: deliveries, drivers, companies, origins, clients and a dashboard.
+3. **Fit the user:** Hebrew, right-to-left, works on a phone, with input checks where mistakes are common (for example, truck numbers).
+4. **Proof of delivery:** closing a delivery records the approval ID, actual weight and a photo of the signed note.
+5. **Low maintenance:** no servers to run. Firebase holds the data and photos, Cloudflare hosts the app, and configuration is kept out of the code.
+6. **Review the MVP with the owner:** once he used it for real, we reviewed it together, and his requests became the roadmap for the next version.
 
 ## Features
 
@@ -17,6 +56,29 @@ Built as a single-page app with vanilla HTML, CSS and JavaScript on top of Fireb
 - **Origins**: each origin belongs to one cement company.
 - **Clients**: each client belongs to a company and an origin, with phone and address. Dropdowns filter as you go.
 - **Feedback**: non-blocking toast notifications for success and errors.
+
+## Roadmap
+
+**From the owner's MVP review (in progress)**
+
+- [ ] [Owner request 1: e.g. change to the delivery flow]
+- [ ] [Owner request 2]
+- [ ] [Owner request 3]
+
+**Planned**
+
+- [ ] Authentication and role-based access (owner, driver, cement company)
+- [ ] Tightened Firestore and Storage security rules
+- [ ] Typeahead search in forms
+- [ ] WhatsApp notifications to drivers (Twilio)
+- [ ] One-time, expiring links for drivers without sign-in
+- [ ] Replace native `confirm()` dialogs with in-app modals
+
+## Tech stack
+
+- HTML, CSS, vanilla JavaScript (no framework, no build step beyond config generation)
+- Firebase 9 (Firestore, Storage), loaded from the CDN
+- Cloudflare Pages for hosting, GitHub for source control
 
 ## Data model
 
@@ -36,15 +98,10 @@ drivers ────────────────────────
 
 Approval photos are stored in Firebase Storage under `deliveries/{deliveryId}/`.
 
-## Tech stack
-
-- HTML, CSS, vanilla JavaScript (no framework, no build step beyond config generation)
-- Firebase 9 (Firestore, Storage), loaded from the CDN
-- Cloudflare Pages for hosting, GitHub for source control
-
 ## Project structure
 
 ```
+docs/screenshots/           README images (test data)
 index.html                  Page markup
 css/styles.css              Styles
 js/app.js                   Application logic (Firestore, Storage, UI)
@@ -91,15 +148,6 @@ Every push to `main` then rebuilds and deploys the app.
 - Restrict the API key to the app's domains in the Google Cloud console (*APIs & Services → Credentials*).
 - Firestore and Storage rules must restrict reads and writes to authenticated users. The current prototype is open for development and is **not production-ready**.
 - The app does not yet authenticate users. Driver access via one-time links is planned.
-
-## Roadmap
-
-- [ ] Authentication and role-based access (owner, driver, cement company)
-- [ ] Tightened Firestore and Storage security rules
-- [ ] Typeahead search in forms
-- [ ] WhatsApp notifications to drivers (Twilio)
-- [ ] One-time, expiring links for drivers without sign-in
-- [ ] Replace native `confirm()` dialogs with in-app modals
 
 ## License
 
