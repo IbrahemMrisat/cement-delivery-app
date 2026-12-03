@@ -51,3 +51,4 @@ tr:hover { background: #f9f9ff; }
 .login-card p { font-size: 14px; color: #666; margin-bottom: 24px; }
 .login-error { margin-top: 16px; color: #c0392b; font-size: 13px; min-height: 18px; }
 .logout-btn { padding: 8px 14px; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 13px; }
+.login-divider { margin: 16px 0; color: #999; font-size: 13px; }
