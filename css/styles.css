@@ -43,3 +43,11 @@ tr:hover { background: #f9f9ff; }
 .notification-error { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white; }
 .card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); border: 1px solid #f0e6ff; }
 .card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15); }
+
+/* LOGIN SCREEN */
+.login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; }
+.login-card { background: white; border-radius: 16px; padding: 32px 24px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+.login-card h1 { font-size: 22px; margin-bottom: 8px; color: #2d1b4e; }
+.login-card p { font-size: 14px; color: #666; margin-bottom: 24px; }
+.login-error { margin-top: 16px; color: #c0392b; font-size: 13px; min-height: 18px; }
+.logout-btn { padding: 8px 14px; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 13px; }

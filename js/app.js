@@ -590,7 +590,45 @@ function loadDashboard() {
     });
 }
 
-// INITIALIZE APP
+// AUTHENTICATION
+var appInitialized = false;
+
+function signInWithGoogle() {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    document.getElementById('loginError').textContent = '';
+    firebase.auth().signInWithPopup(provider).catch(function(e) {
+        document.getElementById('loginError').textContent = 'שגיאה בהתחברות: ' + e.message;
+    });
+}
+
+function signOutUser() {
+    firebase.auth().signOut();
+}
+
+function showLogin() {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('appContainer').style.display = 'none';
+}
+
+function showApp() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appContainer').style.display = 'flex';
+}
+
+firebase.auth().onAuthStateChanged(function(user) {
+    if (user) {
+        showApp();
+        if (!appInitialized) {
+            appInitialized = true;
+            initialize();
+        }
+    } else {
+        appInitialized = false;
+        showLogin();
+    }
+});
+
+// INITIALIZE APP (runs after sign-in)
 function initialize() {
     loadDrivers();
     loadCementCompanies();
@@ -598,5 +636,3 @@ function initialize() {
     loadClients();
     loadDashboard();
 }
-
-initialize();
