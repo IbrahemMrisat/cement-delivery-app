@@ -1,10 +1,11 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    // Only manager accounts may read or write. Replace ["MANAGER_EMAIL_1", "MANAGER_EMAIL_2"] in the
+    // Firebase console; keep real addresses out of this repo.
     match /{allPaths=**} {
       allow read, write: if request.auth != null
-        && request.auth.token.email == "OWNER_EMAIL"
-        && request.auth.token.email_verified == true;
+        && request.auth.token.email in ["MANAGER_EMAIL_1", "MANAGER_EMAIL_2"];
     }
   }
 }

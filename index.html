@@ -15,8 +15,10 @@
     <div class="login-screen" id="loginScreen">
         <div class="login-card">
             <h1>🚚 מערכת ניהול משלוחי בטון</h1>
-            <p>כניסה עם חשבון Google מורשה</p>
-            <button class="btn btn-primary" onclick="signInWithGoogle()">התחבר עם Google</button>
+            <p>כניסה למנהלים</p>
+            <div class="form-group"><label>אימייל:</label><input type="email" id="loginEmail" autocomplete="username"></div>
+            <div class="form-group"><label>סיסמה:</label><input type="password" id="loginPassword" autocomplete="current-password"></div>
+            <button class="btn btn-primary" onclick="signInWithEmail()">כניסה</button>
             <div class="login-error" id="loginError"></div>
         </div>
     </div>
