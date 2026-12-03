@@ -4,8 +4,6 @@ A web app for managing cement truck deliveries: drivers, cement companies, produ
 
 Built as a single-page app with vanilla HTML, CSS and JavaScript on top of Firebase (Firestore + Storage). The UI is in Hebrew and right-to-left.
 
-**Live demo:** https://cement-delivery-app.imrisat.workers.dev *(requires a Firebase project; see setup below)*
-
 ---
 
 ## Features
