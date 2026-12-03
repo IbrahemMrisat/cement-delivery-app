@@ -593,6 +593,14 @@ function loadDashboard() {
 // AUTHENTICATION
 var appInitialized = false;
 
+function signInWithGoogle() {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    document.getElementById('loginError').textContent = '';
+    firebase.auth().signInWithPopup(provider).catch(function(e) {
+        document.getElementById('loginError').textContent = 'שגיאה בהתחברות: ' + e.message;
+    });
+}
+
 function signInWithEmail() {
     var email = document.getElementById('loginEmail').value.trim();
     var password = document.getElementById('loginPassword').value;
