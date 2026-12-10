@@ -61,9 +61,11 @@ He needed one place to see the day's deliveries and close each one with proof, w
 
 **From the owner's MVP review (in progress)**
 
-- [ ] [Owner request 1: e.g. change to the delivery flow]
-- [ ] [Owner request 2]
-- [ ] [Owner request 3]
+- [ ] change to the delivery flow.
+- [ ] presigned URLs per driver with timing policies, no need to for drivers login
+- [ ] remove cement clients from dashboard
+- [ ] send images of approved deliveries to selected client by a button from the owner dashboard only
+- [ ] updat the drivers in WA or SMS 
 
 **Planned**
 
