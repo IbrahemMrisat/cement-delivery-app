@@ -4,7 +4,7 @@ A web app for managing cement truck deliveries: drivers, cement companies, produ
 
 Built as a single-page app with vanilla HTML, CSS and JavaScript on top of Firebase (Firestore + Storage). The UI is in Hebrew and right-to-left.
 
-**Status: in progress.** The MVP was demoed to the owner of a family-run cement delivery business with a fleet of semi trucks. After reviewing it together, he asked for changes, and the next version is being built around them (see [Roadmap](#roadmap)). Sign-in and locked-down database rules come before it goes into daily use.
+**Status: in progress.** The MVP was demoed to the owner of a family-run cement delivery business with a fleet of semi trucks. After reviewing it together, he asked for changes, and the next version is being built around them (see [Roadmap](#roadmap)). Manager sign-in and owner-only database rules are in place; driver access by time-limited links comes next.
 
 ## Screenshots
 
@@ -49,6 +49,7 @@ He needed one place to see the day's deliveries and close each one with proof, w
 
 ## Features
 
+- **Manager sign-in**: email and password or Google. Only listed manager accounts can read or change data and photos.
 - **Dashboard**: total, completed and pending delivery counts.
 - **Deliveries**: create a delivery by choosing driver → cement company → origin → client. Each client has a fixed address, so no address is typed per delivery. Search by client or driver name. Completing a delivery records an approval ID, actual weight, and a photo of the signed delivery note.
 - **Drivers**: name, phone and a truck number (8 digits, displayed as `123-45-678`), validated on input.
@@ -69,8 +70,9 @@ He needed one place to see the day's deliveries and close each one with proof, w
 
 **Before daily use**
 
-- [ ] Sign-in and roles (owner, driver, cement company)
-- [ ] Locked-down Firestore and Storage rules
+- [x] Manager sign-in (email and password, or Google)
+- [x] Owner-only Firestore and Storage rules
+- [ ] Roles for drivers and cement companies
 
 **Planned**
 
@@ -107,10 +109,12 @@ Approval photos are stored in Firebase Storage under `deliveries/{deliveryId}/`.
 docs/screenshots/           README images (test data)
 index.html                  Page markup
 css/styles.css              Styles
-js/app.js                   Application logic (Firestore, Storage, UI)
+js/app.js                   Application logic (sign-in, Firestore, Storage, UI)
 js/firebase-config.js       Generated from environment variables; gitignored
 scripts/generate-config.js  Writes js/firebase-config.js
 .env.example                Lists the required environment variables
+firestore.rules             Database rules: manager accounts only
+storage.rules               Photo storage rules: manager accounts only
 ```
 
 ## Setup
@@ -120,6 +124,8 @@ scripts/generate-config.js  Writes js/firebase-config.js
 1. In the [Firebase console](https://console.firebase.google.com), create a project.
 2. Enable **Cloud Firestore** and **Storage**.
 3. Under *Project settings → Your apps*, register a web app and copy its config values.
+4. Under *Authentication → Sign-in method*, turn on **Email/Password** and **Google**, then add the manager accounts under *Users*.
+5. Publish `firestore.rules` and `storage.rules` from the console, replacing `MANAGER_EMAIL_1` and `MANAGER_EMAIL_2` with the managers' real emails. Keep the real emails out of this repo.
 
 ### 2. Generate the config locally
 
@@ -149,8 +155,8 @@ Every push to `main` then rebuilds and deploys the app.
 
 - A Firebase web `apiKey` identifies the project. It is not a secret, and any web app exposes it to the browser. Security comes from the rules below, not from hiding the key.
 - Restrict the API key to the app's domains in the Google Cloud console (*APIs & Services → Credentials*).
-- Firestore and Storage rules must restrict reads and writes to authenticated users. The current prototype is open for development and is **not production-ready**.
-- The app does not yet authenticate users. Driver access via one-time links is planned.
+- Only signed-in manager accounts listed in the rules can read or write data and photos. The real addresses are set in the Firebase console, not in this repo.
+- Drivers don't sign in yet. Access by personal, time-limited links is planned.
 
 ## License
 
