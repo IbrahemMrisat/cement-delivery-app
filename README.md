@@ -4,7 +4,7 @@ A web app for managing cement truck deliveries: drivers, cement companies, produ
 
 Built as a single-page app with vanilla HTML, CSS and JavaScript on top of Firebase (Firestore + Storage). The UI is in Hebrew and right-to-left.
 
-**Status: ongoing project.** The MVP is in use by a family-run cement delivery business with a fleet of semi trucks. After reviewing the MVP together, the business owner asked for changes, and the next version is being updated to match them (see [Roadmap](#roadmap)).
+**Status: in progress.** The MVP was demoed to the owner of a family-run cement delivery business with a fleet of semi trucks. After reviewing it together, he asked for changes, and the next version is being built around them (see [Roadmap](#roadmap)). Sign-in and locked-down database rules come before it goes into daily use.
 
 ## Screenshots
 
@@ -45,7 +45,7 @@ He needed one place to see the day's deliveries and close each one with proof, w
 3. **Fit the user:** Hebrew, right-to-left, works on a phone, with input checks where mistakes are common (for example, truck numbers).
 4. **Proof of delivery:** closing a delivery records the approval ID, actual weight and a photo of the signed note.
 5. **Low maintenance:** no servers to run. Firebase holds the data and photos, Cloudflare hosts the app, and configuration is kept out of the code.
-6. **Review the MVP with the owner:** once he used it for real, we reviewed it together, and his requests became the roadmap for the next version.
+6. **Review the MVP with the owner:** once he tried it in a live demo, we reviewed it together, and his requests became the roadmap for the next version.
 
 ## Features
 
@@ -61,19 +61,20 @@ He needed one place to see the day's deliveries and close each one with proof, w
 
 **From the owner's MVP review (in progress)**
 
-- [ ] change to the delivery flow.
-- [ ] presigned URLs per driver with timing policies, no need to for drivers login
-- [ ] remove cement clients from dashboard
-- [ ] send images of approved deliveries to selected client by a button from the owner dashboard only
-- [ ] updat the drivers in WA or SMS 
+- [ ] Simplify the delivery flow, based on the owner's feedback
+- [ ] Driver access by personal, time-limited links, so drivers don't need an account
+- [ ] Remove cement clients from the dashboard
+- [ ] Owner-only button to send approved delivery photos to the selected client
+- [ ] Notify drivers about new deliveries by WhatsApp or SMS (e.g. Twilio)
+
+**Before daily use**
+
+- [ ] Sign-in and roles (owner, driver, cement company)
+- [ ] Locked-down Firestore and Storage rules
 
 **Planned**
 
-- [ ] Authentication and role-based access (owner, driver, cement company)
-- [ ] Tightened Firestore and Storage security rules
 - [ ] Typeahead search in forms
-- [ ] WhatsApp notifications to drivers (Twilio)
-- [ ] One-time, expiring links for drivers without sign-in
 - [ ] Replace native `confirm()` dialogs with in-app modals
 
 ## Tech stack
