@@ -590,7 +590,61 @@ function loadDashboard() {
     });
 }
 
-// INITIALIZE APP
+// AUTHENTICATION
+var appInitialized = false;
+
+function signInWithGoogle() {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    document.getElementById('loginError').textContent = '';
+    firebase.auth().signInWithPopup(provider).catch(function(e) {
+        document.getElementById('loginError').textContent = 'שגיאה בהתחברות: ' + e.message;
+    });
+}
+
+function signInWithEmail() {
+    var email = document.getElementById('loginEmail').value.trim();
+    var password = document.getElementById('loginPassword').value;
+    var errorBox = document.getElementById('loginError');
+    errorBox.textContent = '';
+    if (!email || !password) {
+        errorBox.textContent = 'אנא הזן אימייל וסיסמה';
+        return;
+    }
+    firebase.auth().signInWithEmailAndPassword(email, password).then(function() {
+        document.getElementById('loginPassword').value = '';
+    }).catch(function() {
+        errorBox.textContent = 'אימייל או סיסמה שגויים';
+    });
+}
+
+function signOutUser() {
+    firebase.auth().signOut();
+}
+
+function showLogin() {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('appContainer').style.display = 'none';
+}
+
+function showApp() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appContainer').style.display = 'flex';
+}
+
+firebase.auth().onAuthStateChanged(function(user) {
+    if (user) {
+        showApp();
+        if (!appInitialized) {
+            appInitialized = true;
+            initialize();
+        }
+    } else {
+        appInitialized = false;
+        showLogin();
+    }
+});
+
+// INITIALIZE APP (runs after sign-in)
 function initialize() {
     loadDrivers();
     loadCementCompanies();
@@ -598,5 +652,3 @@ function initialize() {
     loadClients();
     loadDashboard();
 }
-
-initialize();
